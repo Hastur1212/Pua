@@ -1,0 +1,12 @@
+// Permite abrir la app sin conexión. Red primero; si falla, usa la copia guardada.
+const C = 'pua-v2';
+const BASE = ['./','css/estilos.css','manifest.json','icono.svg','iconos/icono-192.png',...['app','audio','curso','dibujos','estado','microfono','piezas','teoria'].map(f => `js/${f}.js`)];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(BASE))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('pua-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok || r.type === 'opaque') { const x = r.clone(); e.waitUntil(caches.open(C).then(c => c.put(e.request, x)).catch(() => {})); }
+    return r;
+  }).catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('./') : null) || Response.error())));
+});

@@ -1,0 +1,70 @@
+// node tests/pruebas.mjs
+import assert from 'node:assert/strict';
+import * as T from '../js/teoria.js';
+import { NIVELES, LECCIONES, PREGUNTAS, JAMS, TABS } from '../js/curso.js';
+import * as S from '../js/estado.js';
+let n = 0; const ok = (d, f) => { f(); n++; console.log('✓', d); };
+ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () => {
+  for (const c in T.ACORDES) {
+    const s = new Set(T.midisAcorde(c).map(T.pc)), f = T.notasAcorde(c);
+    for (const x of s) assert(f.includes(x), `${c}: sobra ${T.NOTAS[x]}`);
+    for (const x of f) if (!s.has(x)) assert.equal(x, T.pc(f[0] + 7), `${c}: falta ${T.NOTAS[x]}`);
+    T.ACORDES[c].t.forEach((t, i) => assert.equal(t > 0, T.ACORDES[c].d[i] > 0, `${c}: dedo en cuerda ${6-i}`));
+  }
+});
+ok('el curso es coherente', () => {
+  assert.equal(NIVELES.length, 6); assert.equal(new Set(LECCIONES.map(l => l.id)).size, 36);
+  for (const l of LECCIONES) for (const s of l.s) {
+    if (s.t === 'tab') { T.leerTab(s.s); }
+    if (s.d?.tab) T.leerTab(s.d.tab);
+    for (const c of [s.c, s.a, s.b, s.d?.acorde, ...(s.ch||[]), ...(s.d?.acordes||[])].filter(x => typeof x === 'string')) assert(T.ACORDES[c], l.id + ' ' + c);
+    if (s.t === 'ritmo') assert([8,16].includes(s.pat.length), l.id + ' patrón ' + s.pat.length);
+    if (s.t === 'jam') assert(JAMS[s.id]);
+  }
+  for (let k = 0; k < 6; k++) assert(PREGUNTAS.filter(q => q.nivel === k).length >= 6);
+  for (const j of Object.values(JAMS)) j.c.forEach(c => assert(T.ACORDES[c]));
+});
+ok('los ejercicios de escala no se salen de su escala', () => {
+  const dentro = (s, r, e) => T.leerTab(s).forEach(v => v.notas.forEach(x => assert(T.ESCALAS[e].i.includes(T.pc(T.midiDe(x.c, x.t) - r)), `${e} ${x.c}:${x.t}`)));
+  const de = id => LECCIONES.find(l => l.id === id).s.filter(s => s.t === 'tab');
+  dentro(TABS.penta, 9, 'pentam'); dentro(TABS.oda, 0, 'mayor'); dentro(TABS.santos, 7, 'mayor');
+  dentro(de('mayor')[0].s, 0, 'mayor'); de('posiciones').forEach(t => dentro(t.s, 9, 'pentam')); dentro(de('modos')[0].s, 2, 'dorico');
+  dentro(de('armonica')[0].s, 9, 'armonica'); dentro(de('country')[0].s, 9, 'mayor'); dentro(de('legato')[0].s, 9, 'pentam');
+  assert.equal(T.leerTab(TABS.shuffle).reduce((a, v) => a + v.dur, 0), 96);
+  assert.equal(T.leerTab(TABS.oda).reduce((a, v) => a + v.dur, 0), 64);
+  console.log('  santos', T.leerTab(TABS.santos).reduce((a, v) => a + v.dur, 0) / 8, 'compases');
+});
+ok('afinador: error menor a 4 cents en todas las cuerdas, a 44,1 y 48 kHz', () => {
+  let peor = 0;
+  for (const sr of [44100, 48000]) for (const a of Object.values(T.AFINACIONES)) for (const m of a.m) for (const des of [-30, 0, 20]) {
+    const f = T.hz(m + des / 100), b = T.pulsar(f, sr).slice(9000, 9000 + 4096), d = T.detectarTono(b, sr), c = 1200 * Math.log2(d / f);
+    peor = Math.max(peor, Math.abs(c)); assert(Math.abs(c) < 4, `midi ${m}${des} → ${d.toFixed(2)} (${c.toFixed(1)})`);
+  }
+  console.log('  peor error', peor.toFixed(2), 'cents');
+  for (let m = 40; m <= 76; m++) { const f = T.hz(m), d = T.detectarTono(T.pulsar(f, 48000).slice(6000, 10096), 48000); assert(Math.abs(1200*Math.log2(d/f)) < 12, m + ' ' + d); }
+  assert.equal(T.detectarTono(new Float32Array(4096), 48000), 0);
+});
+function espectro(x) { // DFT por bins hasta 1100 Hz (suficiente para la prueba)
+  const N = x.length, K = Math.ceil(1100 / 48000 * N), mag = new Float32Array(K);
+  for (let k = 1; k < K; k++) { const w = 2*Math.PI*k/N, c = 2*Math.cos(w); let a = 0, b = 0; for (let i = 0; i < N; i++) { const h = .5-.5*Math.cos(2*Math.PI*i/N), s = x[i]*h + c*a - b; b = a; a = s; } mag[k] = Math.sqrt(a*a+b*b-c*a*b); }
+  return mag;
+}
+ok('contador de cambios: distingue los dos acordes de cada pareja', () => {
+  const memo = {}, cr = c => memo[c] ||= (() => { const x = new Float32Array(16384); for (const m of T.midisAcorde(c)) T.pulsar(T.hz(m), 48000).slice(4000, 4000+16384).forEach((v, i) => x[i] += v); return T.cromas(espectro(x), 48000, 16384); })();
+  for (const s of LECCIONES.flatMap(l => l.s).filter(s => s.t === 'cambio')) for (const [a, b] of [[s.a, s.b],[s.b, s.a]]) {
+    const v = cr(a), d = T.parecido(v, T.notasAcorde(a)) - T.parecido(v, T.notasAcorde(b)); assert(d > 0.03, `${a} vs ${b}: ${d.toFixed(3)}`);
+  }
+});
+ok('racha con día de descanso', () => {
+  const b = new Date(2026, 11, 26), D = (...l) => Object.fromEntries(l.map(x => [S.hoy(new Date(2026, 11, 26 - x)), { pts: 10 }]));
+  assert.equal(S.racha({}, b), 0); assert.equal(S.racha(D(0,1,2), b), 3); assert.equal(S.racha(D(1,2), b), 2);
+  assert.equal(S.racha(D(0,2,3), b), 3); assert.equal(S.racha(D(0,2,4), b), 2); assert.equal(S.racha(D(5,6), b), 0);
+});
+ok('puntos, estrellas, unión entre dispositivos e importación segura', () => {
+  S.terminarLeccion('tele', 2); const p = S.E.pts; assert(p >= 100); S.terminarLeccion('tele', 3); assert.equal(S.E.lec.tele, 3); assert(S.E.pts >= p + 50);
+  const a = S.nuevo(), b = S.nuevo(); a.lec.x = 3; b.lec.y = 1; b.pts = 9; const u = S.unir(a, b); assert.deepEqual(u.lec, { x:3, y:1 }); assert.equal(u.pts, 9);
+  const s = S.limpiar({ pts:'<img>', lec:{ '<b>':3, tele:99 }, dias:5 }); assert.equal(s.pts, 0); assert.deepEqual(s.lec, { tele:3 });
+  assert(!S.abierto(3)); S.E.prueba[3] = true; assert(S.abierto(3) && S.abierto(2)); 
+  assert.equal(new Set(S.retos('2026-12-26').map(r => r.id)).size, 3);
+});
+console.log(n + ' pruebas correctas');
