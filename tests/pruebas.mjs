@@ -72,4 +72,8 @@ ok('púas, guitarra y áreas', () => {
   S.reemplazar({ pts: 500 }); assert.equal(S.puas(), 50); assert(!S.comprar('noche')); assert(S.comprar('menta')); assert.equal(S.puas(), 10); assert(S.comprar('menta')); assert.equal(S.puas(), 10); assert(S.esMio('coral'));
   const c = S.limpiar({ guit: { c: 'constructor', g: '<b>' }, tiene: { menta: 1, zzz: 1 } }); assert.equal(c.guit.c, 'coral'); assert.deepEqual(c.tiene, { menta: true });
 });
+ok('unir dispositivos: nada se pierde y manda lo más reciente', () => {
+  const a = { ...S.nuevo(), mod: 5, falla: {}, meta: 20, pts: 100, dias: { '2026-12-26': { pts: 100, seg: 60, h: {} } }, lec: { tele: 2 } }, b = { ...S.nuevo(), mod: 9, falla: { tele3: 2 }, meta: 5, pts: 50, dias: { '2026-12-27': { pts: 50, seg: 30, h: {} } }, lec: { oda: 3 } };
+  for (const u of [S.unir(a, b), S.unir(b, a)]) { assert.deepEqual(u.lec, { tele: 2, oda: 3 }); assert.equal(u.pts, 150); assert.equal(u.meta, 5); assert.deepEqual(u.falla, { tele3: 2 }); }
+});
 console.log(n + ' pruebas correctas');

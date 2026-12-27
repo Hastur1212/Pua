@@ -34,6 +34,17 @@ Es la misma web, instalable, con icono propio, pantalla completa y uso sin conex
 - **Android (Chrome):** abre la dirección y toca **Instalar app**.
 - **iPhone (Safari):** toca **Compartir → Agregar a inicio**.
 
+## Perfiles y progreso en la nube
+
+Opcionales. Usan Firebase (plan Spark, sin costo) y se activan al llenar `js/config.js`:
+
+1. En https://console.firebase.google.com crea un proyecto.
+2. **Authentication → Método de acceso:** habilita **Correo electrónico/contraseña**.
+3. **Firestore Database:** crea la base en modo producción y publica en **Reglas** el contenido de `firestore.rules`.
+4. **Configuración del proyecto → Tus apps → Web:** copia `apiKey` y `projectId` a `js/config.js`.
+
+Esos dos datos son públicos por diseño; lo que protege el progreso son las reglas. Nunca subas una clave de cuenta de servicio.
+
 ## Estructura
 
 | Archivo | Contenido |
@@ -43,6 +54,7 @@ Es la misma web, instalable, con icono propio, pantalla completa y uso sin conex
 | `js/piezas.js` | Ejercicios, juegos y herramientas |
 | `js/guitarra.js` | Dibujo de la guitarra, acabados y costos en púas |
 | `js/estado.js` | Puntos, racha, retos, logros y guardado |
+| `js/cuenta.js`, `js/config.js`, `firestore.rules` | Perfiles y sincronización |
 | `js/audio.js`, `js/microfono.js`, `js/dibujos.js` | Sonido, escucha y diagramas |
 | `js/app.js` | Pantallas y flujo de las lecciones |
 
@@ -52,6 +64,6 @@ Tablatura en `curso.js`: `cuerda:traste`, `*` duración en corcheas, `+` notas s
 
 - Escúchame evalúa la altura de las notas, no la postura ni el ataque.
 - Las melodías son de dominio público o ejercicios propios. No hay canciones comerciales.
-- El progreso se guarda en cada navegador; en Perfil puedes copiarlo y restaurarlo.
+- Sin perfil, el progreso se guarda en cada navegador; en Camerino puedes copiarlo y restaurarlo.
 
 Proyecto personal, sin relación con Fender. Telecaster y Squier son marcas de su titular.

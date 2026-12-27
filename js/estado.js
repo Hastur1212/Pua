@@ -2,14 +2,14 @@
 import { LECCIONES, NIVELES } from './curso.js'; import { costo, ACABADOS, GOLPEADORES } from './guitarra.js';
 const CLAVE = 'pua-progreso-v1';
 export const hoy = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-export const nuevo = () => ({ v:1, epoca:0, pts:0, lec:{}, prueba:{}, dias:{}, rec:{}, falla:{}, logros:{}, meta:10, zurdo:false, tiene:{}, guit:{ c:'coral', g:'blanco' }, intro:false });
+export const nuevo = () => ({ v:1, epoca:0, mod:0, pts:0, lec:{}, prueba:{}, dias:{}, rec:{}, falla:{}, logros:{}, meta:10, zurdo:false, tiene:{}, guit:{ c:'coral', g:'blanco' }, intro:false });
 const num = (x, max = 1e7) => Math.min(max, Math.max(0, Number(x) || 0));
 const LLAVE = /^[\w♯♭·>-]{1,40}$/;
 const mapa = (o, f) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => LLAVE.test(k)).map(([k, v]) => [k, f(v)]));
 
 export function limpiar(o) { // nunca confiar en un archivo importado
   const e = nuevo(); if (!o || typeof o !== 'object') return e;
-  e.epoca = num(o.epoca, 1e14); e.pts = num(o.pts); e.lec = mapa(o.lec, v => num(v, 3)); e.prueba = mapa(o.prueba, Boolean);
+  e.epoca = num(o.epoca, 1e14); e.mod = num(o.mod, 1e14); e.pts = num(o.pts); e.lec = mapa(o.lec, v => num(v, 3)); e.prueba = mapa(o.prueba, Boolean);
   e.dias = mapa(o.dias, d => ({ pts:num(d?.pts), seg:num(d?.seg, 86400), h:mapa(d?.h, v => num(v, 9999)) }));
   e.rec = mapa(o.rec, v => num(v, 99999)); e.falla = mapa(o.falla, v => num(v, 99)); e.logros = mapa(o.logros, v => String(v).slice(0, 10));
   e.meta = [5,10,20,30].includes(o.meta) ? o.meta : 10; e.zurdo = !!o.zurdo; e.intro = !!o.intro;
@@ -19,16 +19,20 @@ export function limpiar(o) { // nunca confiar en un archivo importado
 const mayor = (a, b) => { const r = { ...a }; for (const k in b) r[k] = Math.max(r[k] || 0, b[k]); return r; };
 export function unir(a, b) { // une dos dispositivos sin perder avances
   if (a.epoca !== b.epoca) return a.epoca > b.epoca ? a : b;
+  const p = a.mod >= b.mod ? a : b; // el más reciente decide preferencias y preguntas por reforzar
   const dias = { ...a.dias };
   for (const k in b.dias) { const x = dias[k] || { pts:0, seg:0, h:{} }, y = b.dias[k]; dias[k] = { pts:Math.max(x.pts,y.pts), seg:Math.max(x.seg,y.seg), h:mayor(x.h,y.h) }; }
-  return { ...a, pts:Math.max(a.pts,b.pts), lec:mayor(a.lec,b.lec), prueba:{ ...b.prueba, ...a.prueba }, dias, rec:mayor(a.rec,b.rec), logros:{ ...a.logros, ...b.logros }, tiene:{ ...a.tiene, ...b.tiene }, intro:a.intro || b.intro, guit:a.intro ? a.guit : b.guit };
+  return { ...a, mod:p.mod, meta:p.meta, zurdo:p.zurdo, falla:{ ...p.falla }, guit:{ ...p.guit }, pts:Math.max(a.pts, b.pts, Object.values(dias).reduce((t, d) => t + d.pts, 0)), lec:mayor(a.lec,b.lec), prueba:{ ...b.prueba, ...a.prueba }, dias, rec:mayor(a.rec,b.rec), logros:{ ...a.logros, ...b.logros }, tiene:{ ...a.tiene, ...b.tiene }, intro:a.intro || b.intro };
 }
 export let E = nuevo();
 try { E = limpiar(JSON.parse(localStorage.getItem(CLAVE))); } catch {}
-let nube = null, reloj = 0; const oyentes = new Set();
+let nube = null, reloj = 0, gancho = null, relojG = 0; const oyentes = new Set();
 export const alCambiar = f => oyentes.add(f);
+const local = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch {} };
+export const enganchar = f => { gancho = f; clearTimeout(relojG); }; // perfil: avisa cuando hay algo nuevo que subir
+export const poner = o => { E = o; local(); oyentes.forEach(f => f()); }; // llega de la nube: no vuelve a avisar
 export function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch {}
+  E.mod = Date.now(); local(); if (gancho) { clearTimeout(relojG); relojG = setTimeout(gancho, 3000); }
   clearTimeout(reloj); if (nube) reloj = setTimeout(() => nube.set(JSON.parse(JSON.stringify(E))).catch(() => {}), 1500);
 }
 export async function conectarNube() {

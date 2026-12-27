@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada persona solo puede ver y cambiar su propio progreso.
+    match /progreso/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['datos', 'cambio'])
+        && request.resource.data.datos is string
+        && request.resource.data.datos.size() < 300000;
+    }
+  }
+}
