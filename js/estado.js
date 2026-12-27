@@ -59,10 +59,12 @@ export function racha(dias = E.dias, base = new Date()) {
   return n;
 }
 export const nivelListo = k => NIVELES[k].l.every(l => E.lec[l.id]);
-export const abierto = k => k === 0 || nivelListo(k-1) || !!E.prueba[k] || (k > 1 && Object.keys(E.prueba).some(x => +x > k));
+// Un nivel se abre con seis lecciones del anterior, con su prueba, o si ya hay avance de ahí en adelante.
+export const PARA_ABRIR = 6;
+export const abierto = k => k === 0 || NIVELES[k-1].l.filter(l => E.lec[l.id]).length >= PARA_ABRIR || Object.keys(E.prueba).some(x => +x >= k) || LECCIONES.some(l => l.nivel >= k && E.lec[l.id]);
 export const siguiente = () => {
-  const t = Math.max(0, ...NIVELES.map((_, k) => (abierto(k) ? k : 0)));
-  return LECCIONES.find(l => l.nivel === t && !E.lec[l.id]) || LECCIONES.find(l => abierto(l.nivel) && !E.lec[l.id]) || null;
+  const t = Math.max(0, ...Object.keys(E.prueba).map(Number)); // en orden, desde el nivel al que saltó con la prueba
+  return LECCIONES.find(l => l.nivel >= t && abierto(l.nivel) && !E.lec[l.id]) || LECCIONES.find(l => abierto(l.nivel) && !E.lec[l.id]) || null;
 };
 
 const RETOS = [
@@ -81,9 +83,9 @@ export const LOGROS = [
   ['cambio30','Mano ágil','30 cambios en un minuto','practica', e => [cambios(e), 30]], ['cambio60','Mano invisible','60 cambios en un minuto','practica', e => [cambios(e), 60]],
   ['notas20','Mapa en la cabeza','20 aciertos en Caza notas','juegos', e => [e.rec.notas || 0, 20]], ['oido10','Oído fino','10 de 10 de oído','juegos', e => [e.rec.oido || 0, 10]],
   ['perfectas','Doce impecables','3 estrellas en 12 lecciones','estrella', e => [Object.values(e.lec).filter(v => v === 3).length, 12]],
-  ['n1','Primeros pasos','Completa el nivel 1','ok', () => [hechas(0), 6]], ['n3','Con groove','Completa el nivel 3','ok', () => [hechas(2), 6]], ['n6','Voz propia','Completa el nivel 6','ok', () => [hechas(5), 6]],
+  ['n1','Primeros pasos','Completa el nivel 1','ok', () => [hechas(0), NIVELES[0].l.length]], ['n3','Con groove','Completa el nivel 3','ok', () => [hechas(2), NIVELES[2].l.length]], ['n6','Voz propia','Completa el nivel 6','ok', () => [hechas(5), NIVELES[5].l.length]],
 ];
-export const AREAS = { Acordes:['em','am','d','gc','cejilla','moviles','caged','jazz','triadas'], Ritmo:['cambios','progresion','pulso','rasgueo','palm','blues','shuffle','funk','power'], Técnica:['postura','arana','legato','bend','country','armonica'], Escalas:['penta','mayor','posiciones','modos'], Teoría:['tele','afinar','tablatura','mapa','tonalidad'], Solos:['oda','objetivo','improvisa'] };
+export const AREAS = { Acordes:['em','am','d','gc','cejilla','moviles','caged','jazz','triadas','color','septimas','voces'], Ritmo:['cambios','progresion','pulso','rasgueo','palm','blues','shuffle','funk','power','figuras','ternario','sincopa','forma','latino','impares'], Técnica:['postura','arana','legato','bend','country','armonica','pua','arpegio','dedos','dobles','octavas','armonicos','romance','velocidad'], Escalas:['penta','mayor','posiciones','modos','mezcla','modos2'], Teoría:['tele','afinar','tablatura','mapa','tonalidad','ampli','cuidado','capo','lectura','relativa','efectos','abiertas','prestamo'], 'Oído y creación':['oda','objetivo','improvisa','oreja','componer'] };
 export const areaDe = id => Object.keys(AREAS).find(a => AREAS[a].includes(id));
 export const dominio = a => AREAS[a].reduce((t, id) => t + (E.lec[id] || 0), 0) / (AREAS[a].length * 3);
 // Las púas salen de los puntos (1 por cada 10) y se gastan en la guitarra. Se calculan, no se guardan: así dos dispositivos nunca se contradicen.

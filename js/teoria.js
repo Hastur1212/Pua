@@ -10,6 +10,8 @@ export const AFINACIONES = {
 };
 const EST = AFINACIONES.estandar.m;
 export const midiDe = (cuerda, traste) => EST[6 - cuerda] + traste; // cuerda 6 = Mi grave
+const ARM = { 12:12, 7:19, 5:24 };
+export const midiNota = (n, af = 'estandar') => AFINACIONES[af].m[6 - n.c] + (n.x === 'n' ? ARM[n.t] : n.t); // nota de una tablatura
 export const hz = m => 440 * 2 ** ((m - 69) / 12);
 export const midiDeHz = f => 69 + 12 * Math.log2(f / 440);
 export const pc = m => ((m % 12) + 12) % 12;
@@ -29,6 +31,7 @@ export const ACORDES = {
   'Cmaj7': A('x 3 2 0 0 0','032000'), 'Gmaj7': A('3 2 0 0 0 2','320001'), 'Dmaj7': A('x x 0 2 2 2','000111'),
   'Cadd9': A('x 3 2 0 3 0','021030'), 'Dsus4': A('x x 0 2 3 3','000134'), 'Dsus2': A('x x 0 2 3 0','000130'),
   'Asus2': A('x 0 2 2 0 0','001200'), 'Bm7♭5': A('x 2 3 2 3 x','013240'),
+  'F7': A('1 3 1 2 1 1','131211'), 'Gm7': A('3 5 3 3 3 3','131111'), 'Bm7': A('x 2 4 2 3 2','013121'),
   'E5': A('0 2 2 x x x','013000'), 'A5': A('x 0 2 2 x x','001300'), 'G5': A('3 5 5 x x x','134000'),
   'C5': A('x 3 5 5 x x','013400'), 'D5': A('x 5 7 7 x x','013400'),
   'E9': A('x 7 6 7 7 x','021330'), 'D9': A('x 5 4 5 5 x','021330'), 'E7♯9': A('x 7 6 7 8 x','021340'),
@@ -60,14 +63,14 @@ export const ESCALAS = {
 };
 
 // "6:0 5:2h*2 6:0+5:2*4 -*2" → notas con inicio y duración en corcheas.
-// Sufijos: b bending, h ligado ascendente, p ligado descendente, s slide, m palm mute
+// Sufijos: n armónico natural, t tapping, b bending, h ligado ascendente, p ligado descendente, s slide, m palm mute
 export function leerTab(s) {
   let ini = 0;
   return s.trim().split(/\s+/).filter(x => x !== '|').map(tok => {
     const [cuerpo, d] = tok.split('*'), dur = +(d || 1), ev = { ini, dur, notas: [] };
     ini += dur;
     if (cuerpo !== '-') ev.notas = cuerpo.split('+').map(n => {
-      const m = n.match(/^([1-6]):(\d+)([bhpsm]?)$/);
+      const m = n.match(/^([1-6]):(\d+)([bhpsmnt]?)$/);
       if (!m) throw new Error('Tab inválida: ' + n);
       return { c: +m[1], t: +m[2], x: m[3] };
     });

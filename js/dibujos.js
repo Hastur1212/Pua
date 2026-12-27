@@ -31,12 +31,24 @@ export function dibNeck({ dots = [], esc, raiz, de = 0, a = 12, activo = false, 
   return `<div class="scroll"><svg class="neck" viewBox="0 0 ${w} ${alto}" style="width:100%;max-width:${w * 1.9}px;min-width:${Math.min(w, 330 + Math.max(0, nc - 5) * 44)}px" role="img" aria-label="Diapasón, de la 1.ª cuerda arriba a la 6.ª abajo">${s}</svg></div>`;
 }
 export const PXT = 34;
-export function dibTab(txt) {
+// Pentagrama en clave de sol. La guitarra se escribe una octava arriba de como suena.
+const DIA = [0,0,1,1,2,3,3,4,4,5,5,6];
+export function dibPenta(ms, nombres = true) {
+  const w = 74 + ms.length * 46, y = p => 74 - p * 6; let s = '';
+  for (let l = 0; l < 5; l++) s += `<line x1="6" x2="${w - 6}" y1="${y(l * 2)}" y2="${y(l * 2)}" class="lt"/>`;
+  s += '<path class="clave" d="M33 62c-6 0-8-8-1-9 9-1 12 13 1 15-13 1-16-14-7-23 7-7 11-12 9-20-1-5-6-3-7 4-1 9 6 34 7 47 0 8-9 8-9 3"/>';
+  ms.forEach((m, i) => { const p = Math.floor((m + 12) / 12) * 7 + DIA[pc(m)] - 37, x = 78 + i * 46; for (let l = -2; l >= p; l -= 2) s += `<line x1="${x - 13}" x2="${x + 13}" y1="${y(l)}" y2="${y(l)}" class="lt"/>`; for (let l = 10; l <= p; l += 2) s += `<line x1="${x - 13}" x2="${x + 13}" y1="${y(l)}" y2="${y(l)}" class="lt"/>`;
+    s += `<ellipse cx="${x}" cy="${y(p)}" rx="7.600" ry="5.600" transform="rotate(-18 ${x} ${y(p)})" class="cab"/><path d="${p < 4 ? `M${x + 7} ${y(p) - 2}v-34` : `M${x - 7} ${y(p) + 2}v34`}" class="pla"/>${nombres ? `<text x="${x}" y="122" class="mini">${NOTAS[pc(m)]}</text>` : ''}`; });
+  return `<svg class="penta" viewBox="0 0 ${w} ${nombres ? 128 : 112}" style="max-width:${w * 1.5}px" role="img" aria-label="Pentagrama">${s}</svg>`;
+}
+export const dibFiguras = () => { const N = (x, h) => `<ellipse cx="${x}" cy="30" rx="8" ry="6" transform="rotate(-18 ${x} 30)" class="${h ? 'hue' : 'cab'}"/>`, L = [['Redonda',4,N(20,1)],['Blanca',2,N(20,1) + '<path d="M27.500 28V4" class="pla"/>'],['Negra',1,N(20) + '<path d="M27.500 28V4" class="pla"/>'],['Corchea',.5,N(20) + '<path d="M27.500 28V4c2 8 9 8 8 17" class="pla"/>']];
+  return `<div class="figs">${L.map(([n, d, g]) => `<div><svg viewBox="0 0 42 40" aria-hidden="true">${g}</svg><b>${n}</b><span><i style="width:${d * 25}%"></i></span><small>${d === .5 ? 'medio pulso' : d === 1 ? '1 pulso' : d + ' pulsos'}</small></div>`).join('')}</div>`; };
+export function dibTab(txt, cp = 8) {
   const ev = leerTab(txt), tot = ev.at(-1).ini + ev.at(-1).dur, w = tot * PXT + 46, y = c => 16 + (c - 1) * 19; let s = '';
   for (let c = 1; c <= 6; c++) s += `<line x1="26" x2="${w}" y1="${y(c)}" y2="${y(c)}" class="lt"/><text x="11" y="${y(c) + 4}" class="mini">${'eBGDAE'[c - 1]}</text>`;
-  for (let b = 0; b <= tot; b += 8) s += `<line x1="${26 + b * PXT}" x2="${26 + b * PXT}" y1="16" y2="111" class="bar"/>`;
+  for (let b = 0; b <= tot; b += cp) s += `<line x1="${26 + b * PXT}" x2="${26 + b * PXT}" y1="16" y2="111" class="bar"/>`;
   s += `<rect class="cursor" x="28" y="6" width="${PXT - 4}" height="115" rx="6"/>`;
-  ev.forEach((e, k) => { const x = 26 + e.ini * PXT + PXT / 2; s += `<g class="nt" data-k="${k}">` + (e.notas.length ? '' : `<text x="${x}" y="${y(3) + 14}" class="sil">–</text>`) + e.notas.map(n => `<rect x="${x - 10}" y="${y(n.c) - 9}" width="20" height="18" rx="6"/><text x="${x}" y="${y(n.c) + 5}">${n.t}</text>`).join('') + (e.notas[0]?.x ? `<text x="${x}" y="137" class="tec">${{ b:'bend', h:'h', p:'p', s:'slide', m:'P.M.' }[e.notas[0].x]}</text>` : '') + '</g>'; });
+  ev.forEach((e, k) => { const x = 26 + e.ini * PXT + PXT / 2; s += `<g class="nt" data-k="${k}">` + (e.notas.length ? '' : `<text x="${x}" y="${y(3) + 14}" class="sil">–</text>`) + e.notas.map(n => `<rect x="${x - 10}" y="${y(n.c) - 9}" width="20" height="18" rx="6"/><text x="${x}" y="${y(n.c) + 5}">${n.t}</text>`).join('') + (e.notas[0]?.x ? `<text x="${x}" y="137" class="tec">${{ b:'bend', h:'h', p:'p', s:'slide', m:'P.M.', n:'arm.', t:'T' }[e.notas[0].x]}</text>` : '') + '</g>'; });
   return `<div class="scroll tab"><svg viewBox="0 0 ${w} 142" style="width:${w}px;max-width:none" role="img" aria-label="Tablatura">${s}</svg></div>`;
 }
 const trazo = d => `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${d}</svg>`;

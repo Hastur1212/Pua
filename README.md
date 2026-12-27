@@ -4,10 +4,10 @@ App web en español para aprender guitarra eléctrica, de cero a la improvisaci�
 
 ## Qué incluye
 
-- **Ruta:** 6 niveles y 36 lecciones sobre un mástil. Cada nivel tiene una prueba para saltarlo si ya lo dominas.
+- **Ruta:** 6 niveles y 65 lecciones sobre un mástil. Cada nivel tiene una prueba para saltarlo si ya lo dominas.
 - **Ejercicios que suenan:** tablaturas con cursor, tempo y metrónomo; rasgueos con batería; cambios de acorde en un minuto.
 - **Micrófono (opcional):** afinador, verificación de acordes, conteo de cambios y porcentaje de notas acertadas. El audio se analiza en el dispositivo y no se guarda.
-- **Juegos:** caza notas, oído, cambios e improvisación con cinco pistas.
+- **Juegos:** caza notas, eco, oído, lectura, cambios e improvisación con seis pistas.
 - **Herramientas:** afinador con cinco afinaciones, metrónomo progresivo, acordes, escalas y tonos para Telecaster.
 - **Progreso:** puntos, estrellas, rangos, racha con día de descanso, retos diarios, logros y repaso de lo que fallas.
 - **Púas:** ganas una por cada 10 puntos y las gastas en colores y golpeadores para tu guitarra. El color tiñe toda la app.
@@ -46,7 +46,7 @@ Es la misma web, instalable, con icono propio, pantalla completa y uso sin conex
 | `js/audio.js`, `js/microfono.js`, `js/dibujos.js` | Sonido, escucha y diagramas |
 | `js/app.js` | Pantallas y flujo de las lecciones |
 
-Tablatura en `curso.js`: `cuerda:traste`, `*` duración en corcheas, `+` notas simultáneas, `-` silencio. Sufijos: `b` bending, `h` hammer-on, `p` pull-off, `s` slide, `m` palm mute. Ejemplo: `6:0+5:2*2 3:7b*3`.
+Tablatura en `curso.js`: `cuerda:traste`, `*` duración en corcheas, `+` notas simultáneas, `-` silencio. Sufijos: `b` bending, `h` hammer-on, `p` pull-off, `s` slide, `m` palm mute, `n` armónico natural, `t` tapping. Ejemplo: `6:0+5:2*2 3:7b*3`.
 
 ## Límites
 

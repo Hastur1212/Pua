@@ -18,6 +18,7 @@ export function nota(m, t = ahora() + 0.02, { vol = 0.5, dur = 2.2, x = '' } = {
   const c = motor(), b = cache[m] ||= (() => { const y = pulsar(hz(m), c.sampleRate), q = c.createBuffer(1, y.length, c.sampleRate); q.copyToChannel(y, 0); return q; })();
   const s = c.createBufferSource(), g = c.createGain(); s.buffer = b;
   if (x === 'h' || x === 'p') vol *= 0.7;
+  if (x === 'n') vol *= 0.75;
   if (x === 'm') dur = Math.min(dur, 0.11);
   if (x === 'b') { s.playbackRate.setValueAtTime(1, t + 0.08); s.playbackRate.linearRampToValueAtTime(2 ** (2/12), t + 0.3); }
   if (x === 's') { s.playbackRate.setValueAtTime(2 ** (-2/12), t); s.playbackRate.linearRampToValueAtTime(1, t + 0.09); }
@@ -43,6 +44,7 @@ export const bajo = (m, t, dur) => onda(t, hz(m), hz(m), 0.42, dur, 'triangle');
 export const premio = () => { const t = ahora(); [64,68,71,76].forEach((m, i) => nota(m, t + i * 0.09, { vol:0.4 })); };
 export const acierto = (c = 1) => { const t = ahora(), b = 71 + Math.min(c, 6); nota(b, t, { vol:.3, dur:.5 }); nota(b + 5, t + .08, { vol:.35, dur:.8 }); };
 export const fallo = () => { const t = ahora(); nota(41, t, { vol:.4, dur:.1 }); nota(40, t + .11, { vol:.4, dur:.16 }); };
+export const sonando = () => activas.size > 0;
 export const callar = () => { activas.forEach(s => { try { s.stop(); } catch {} }); activas.clear(); };
 
 const vivas = new Set(); export const tocando = () => vivas.size > 0;

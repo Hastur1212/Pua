@@ -13,12 +13,12 @@ ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () =>
   }
 });
 ok('el curso es coherente', () => {
-  assert.equal(NIVELES.length, 6); assert.equal(new Set(LECCIONES.map(l => l.id)).size, 36);
+  assert.equal(NIVELES.length, 6); assert.equal(new Set(LECCIONES.map(l => l.id)).size, 65);
   for (const l of LECCIONES) for (const s of l.s) {
-    if (s.t === 'tab') { T.leerTab(s.s); }
+    if (s.t === 'tab') { const e = T.leerTab(s.s), n = e.reduce((a, v) => a + v.dur, 0), cp = s.cp || 8; if (n % cp) console.log('  compás incompleto', l.id, s.h, n, cp); e.forEach(v => v.notas.forEach(x => assert(Number.isFinite(T.midiNota(x, s.af)), l.id))); }
     if (s.d?.tab) T.leerTab(s.d.tab);
     for (const c of [s.c, s.a, s.b, s.d?.acorde, ...(s.ch||[]), ...(s.d?.acordes||[])].filter(x => typeof x === 'string')) assert(T.ACORDES[c], l.id + ' ' + c);
-    if (s.t === 'ritmo') assert([8,16].includes(s.pat.length), l.id + ' patrón ' + s.pat.length);
+    if (s.t === 'ritmo') { const np = s.pat.length / (s.comp || 4); assert(np === 2 || np === 4, l.id + ' patrón ' + s.pat.length); }
     if (s.t === 'jam') assert(JAMS[s.id]);
   }
   for (let k = 0; k < 6; k++) assert(PREGUNTAS.filter(q => q.nivel === k).length >= 6);
@@ -29,7 +29,7 @@ ok('los ejercicios de escala no se salen de su escala', () => {
   const de = id => LECCIONES.find(l => l.id === id).s.filter(s => s.t === 'tab');
   dentro(TABS.penta, 9, 'pentam'); dentro(TABS.oda, 0, 'mayor'); dentro(TABS.santos, 7, 'mayor');
   dentro(de('mayor')[0].s, 0, 'mayor'); de('posiciones').forEach(t => dentro(t.s, 9, 'pentam')); dentro(de('modos')[0].s, 2, 'dorico');
-  dentro(de('armonica')[0].s, 9, 'armonica'); dentro(de('country')[0].s, 9, 'mayor'); dentro(de('legato')[0].s, 9, 'pentam');
+  dentro(de('armonica')[0].s, 9, 'armonica'); dentro(de('country')[0].s, 9, 'mayor'); dentro(de('legato')[0].s, 9, 'pentam'); dentro(de('mezcla')[0].s, 9, 'blues'); dentro(de('mezcla')[1].s, 9, 'pentaM'); dentro(de('dobles')[0].s, 9, 'pentam'); dentro(de('modos2')[0].s, 4, 'frigio'); dentro(de('octavas')[0].s, 9, 'pentam'); dentro(de('lectura')[0].s, 0, 'mayor'); dentro(de('romance')[0].s, 4, 'menor'); de('velocidad').forEach(t => dentro(t.s, 9, 'menor'));
   assert.equal(T.leerTab(TABS.shuffle).reduce((a, v) => a + v.dur, 0), 96);
   assert.equal(T.leerTab(TABS.oda).reduce((a, v) => a + v.dur, 0), 64);
   console.log('  santos', T.leerTab(TABS.santos).reduce((a, v) => a + v.dur, 0) / 8, 'compases');
@@ -64,7 +64,7 @@ ok('puntos, estrellas, unión entre dispositivos e importación segura', () => {
   S.terminarLeccion('tele', 2, 30); const p = S.E.pts; assert(p >= 100); S.terminarLeccion('tele', 3); assert.equal(S.E.lec.tele, 3); assert(S.E.pts >= p + 35); const q = S.E.pts; S.terminarLeccion('tele', 1, 500); assert(S.E.pts <= q + 10 + 100);
   const a = S.nuevo(), b = S.nuevo(); a.lec.x = 3; b.lec.y = 1; b.pts = 9; const u = S.unir(a, b); assert.deepEqual(u.lec, { x:3, y:1 }); assert.equal(u.pts, 9);
   const s = S.limpiar({ pts:'<img>', lec:{ '<b>':3, tele:99 }, dias:5 }); assert.equal(s.pts, 0); assert.deepEqual(s.lec, { tele:3 });
-  assert(!S.abierto(3)); S.E.prueba[3] = true; assert(S.abierto(3) && S.abierto(2)); 
+  assert(!S.abierto(3)); { const g = S.E.lec; S.E.lec = { tele:1, postura:1, afinar:1, tablatura:1, arana:1, oda:1 }; assert(S.abierto(1) && !S.abierto(2)); assert.equal(S.siguiente().id, 'ampli'); S.E.lec = g; } S.E.prueba[3] = true; assert(S.abierto(3) && S.abierto(2)); 
   assert.equal(new Set(S.retos('2026-12-26').map(r => r.id)).size, 3);
 });
 ok('púas, guitarra y áreas', () => {
