@@ -61,10 +61,15 @@ ok('racha con día de descanso', () => {
   assert.equal(S.racha(D(0,2,3), b), 3); assert.equal(S.racha(D(0,2,4), b), 2); assert.equal(S.racha(D(5,6), b), 0);
 });
 ok('puntos, estrellas, unión entre dispositivos e importación segura', () => {
-  S.terminarLeccion('tele', 2); const p = S.E.pts; assert(p >= 100); S.terminarLeccion('tele', 3); assert.equal(S.E.lec.tele, 3); assert(S.E.pts >= p + 50);
+  S.terminarLeccion('tele', 2, 30); const p = S.E.pts; assert(p >= 100); S.terminarLeccion('tele', 3); assert.equal(S.E.lec.tele, 3); assert(S.E.pts >= p + 35); const q = S.E.pts; S.terminarLeccion('tele', 1, 500); assert(S.E.pts <= q + 10 + 100);
   const a = S.nuevo(), b = S.nuevo(); a.lec.x = 3; b.lec.y = 1; b.pts = 9; const u = S.unir(a, b); assert.deepEqual(u.lec, { x:3, y:1 }); assert.equal(u.pts, 9);
   const s = S.limpiar({ pts:'<img>', lec:{ '<b>':3, tele:99 }, dias:5 }); assert.equal(s.pts, 0); assert.deepEqual(s.lec, { tele:3 });
   assert(!S.abierto(3)); S.E.prueba[3] = true; assert(S.abierto(3) && S.abierto(2)); 
   assert.equal(new Set(S.retos('2026-12-26').map(r => r.id)).size, 3);
+});
+ok('púas, guitarra y áreas', () => {
+  assert.deepEqual(Object.values(S.AREAS).flat().sort(), LECCIONES.map(l => l.id).sort());
+  S.reemplazar({ pts: 500 }); assert.equal(S.puas(), 50); assert(!S.comprar('noche')); assert(S.comprar('menta')); assert.equal(S.puas(), 10); assert(S.comprar('menta')); assert.equal(S.puas(), 10); assert(S.esMio('coral'));
+  const c = S.limpiar({ guit: { c: 'constructor', g: '<b>' }, tiene: { menta: 1, zzz: 1 } }); assert.equal(c.guit.c, 'coral'); assert.deepEqual(c.tiene, { menta: true });
 });
 console.log(n + ' pruebas correctas');

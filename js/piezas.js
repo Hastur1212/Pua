@@ -1,7 +1,7 @@
 // Ejercicios y herramientas. Cada pieza recibe un elemento, sus datos y avisa con listo().
 import * as T from './teoria.js'; import * as A from './audio.js'; import * as M from './microfono.js';
 import { mic } from './microfono.js'; import { JAMS } from './curso.js'; import { E, sumar, puntosJuego, record, guardar } from './estado.js';
-import { dibAcorde, dibNeck, dibTab, PXT, IC } from './dibujos.js';
+import { dibGuitarra } from './guitarra.js'; import { dibAcorde, dibNeck, dibTab, PXT, IC } from './dibujos.js';
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const azar = l => l[Math.floor(Math.random() * l.length)];
 export const barajar = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -20,17 +20,11 @@ const conTempo = (el, f) => { const r = $('.tempo input', el), o = $('.tempo out
 
 export const P = {};
 P.info = (el, s) => {
-  el.innerHTML = `<h2>${s.h}</h2>${s.p.map(x => `<p>${x}</p>`).join('')}<div class="dib"></div>`; const d = $('.dib', el), g = s.d; if (!g) return d.remove();
+  el.innerHTML = `<div class="lee"><h2>${s.h}</h2>${s.p.map(x => `<p>${x}</p>`).join('')}</div><div class="dib"></div>`; el.classList.add('info'); const d = $('.dib', el), g = s.d; if (!g) return d.remove();
   if (g.acorde || g.acordes) { d.className = 'dib fila'; d.innerHTML = (g.acordes || [g.acorde]).map(c => `<button type="button" class="ca" data-c="${c}" aria-label="Escuchar ${c}">${dibAcorde(c)}</button>`).join(''); $$('.ca', d).forEach(b => (b.onclick = () => A.acorde(b.dataset.c))); }
   else if (g.neck) d.innerHTML = dibNeck(g.neck); else if (g.tab) d.innerHTML = dibTab(g.tab); else if (g.partes) d.innerHTML = guitarra();
 };
-const guitarra = () => `<svg class="gui" viewBox="0 0 640 262" role="img" aria-label="Partes de una guitarra eléctrica de cuerpo macizo">
-<path class="cpo" d="M306 78C286 60 262 74 226 66 190 56 164 34 116 40 58 48 22 92 24 140c2 52 40 86 92 88 48 2 70-22 108-26 34-4 56 8 78-6 16-10 14-24 6-34z"/><path class="gol" d="M290 92c-26-4-60 2-92-6-28-6-46 4-46 30v58c26 10 58 8 88 2 26-4 42-6 50-20z"/>
-<rect x="262" y="117" width="318" height="28" class="mst"/>${[...Array(19)].map((_, k) => `<path d="M${(116 + 464 * 2 ** (-(k + 1) / 12)).toFixed(1)} 117v28" class="mt"/>`).join('')}<path d="M580 112h50c8 6 8 32 0 38h-50z" class="mst"/>
-<rect x="246" y="110" width="17" height="42" rx="7" class="cro"/><path d="M96 98h42v68H96z" class="cro"/><path d="M118 108l14 44" class="pas"/>
-${[0,1,2,3,4,5].map(k => `<path d="M104 ${121 + k * 4}H${588 + k * 6}" class="cu"/>`).join('')}
-<rect x="120" y="186" width="98" height="22" rx="11" class="cro"/><path d="M136 197l6-11" class="pas"/><circle cx="170" cy="197" r="8" class="cu2"/><circle cx="199" cy="197" r="8" class="cu2"/>
-${[[254,96,280,30,'Pastilla del mástil'],[118,108,96,18,'Pastilla del puente'],[137,206,96,250,'Selector'],[170,206,186,250,'Volumen'],[200,206,262,250,'Tono'],[608,111,582,84,'Clavijas'],[430,117,430,84,'Trastes']].map(([x,y,a,b,t]) => `<path d="M${x} ${y}L${a} ${b > y ? b - 14 : b + 5}" class="gui-l"/><text x="${a}" y="${b}">${t}</text>`).join('')}</svg>`;
+const guitarra = () => `<svg class="partes" viewBox="-150 -120 700 640" role="img" aria-label="Partes de tu guitarra">${dibGuitarra(E.guit, { mastil:110 }).replace('<svg class="guit"', '<svg x="0" y="-110" width="400" height="620"')}${[[152,-60,-20,-60,'Trastes'],[146,185,-20,185,'Pastilla del mástil'],[160,338,-20,338,'Pastilla del puente'],[290,250,420,250,'Golpeador'],[311,350,420,330,'Selector'],[319,390,420,390,'Volumen'],[325,428,420,450,'Tono']].map(([x, y, a, b, t]) => { const iz = a < 0, w = t.split(' del '); return `<path d="M${x} ${y}L${a} ${b}" class="gui-l"/><circle cx="${x}" cy="${y}" r="4"/>${w.map((q, i) => `<text x="${iz ? a - 6 : a + 6}" y="${b + 6 + i * 22 - (w.length - 1) * 11}" text-anchor="${iz ? 'end' : 'start'}">${i ? 'del ' + q : q}</text>`).join('')}`; }).join('')}</svg>`;
 P.selector = (el) => {
   const I = { puente:['Puente','Brillante y cortante. Country, riffs y rock and roll.'], medio:['Medio: las dos juntas','Claro y con aire. Arpegios, funk y pop.'], mastil:['Mástil','Redondo y cálido. Blues, jazz y solos suaves.'] };
   el.innerHTML = `<h2>Escucha las tres posiciones</h2><p>Es una simulación con el sonido de la app: sirve para reconocer el carácter. Después repítelo en tu guitarra.</p><div class="ops">${Object.entries(I).map(([k, [n, d]]) => `<button type="button" data-k="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
@@ -38,8 +32,8 @@ P.selector = (el) => {
   return () => A.pastilla('normal');
 };
 P.quiz = (el, s, listo) => {
-  el.innerHTML = `<h2>${s.p}</h2><div class="ops">${barajar(s.o.map((t, k) => [t, k])).map(([t, k]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="exp" role="status" hidden></p>`;
-  $$('[data-k]', el).forEach(b => (b.onclick = () => { const ok = b.dataset.k === '0', x = $('.exp', el); $$('[data-k]', el).forEach(q => { q.disabled = true; if (q.dataset.k === '0') q.classList.add('bien'); }); if (!ok) b.classList.add('mal'); x.hidden = false; x.className = 'exp ' + (ok ? 'bien' : 'mal'); x.innerHTML = `<b>${ok ? 'Correcto.' : 'Todavía no.'}</b> ${s.e}`; listo(ok); }));
+  el.innerHTML = `<h2>${s.p}</h2><div class="ops">${barajar(s.o.map((t, k) => [t, k])).map(([t, k], i) => `<button type="button" data-k="${k}"><kbd>${i + 1}</kbd><span>${t}</span></button>`).join('')}</div>`;
+  $$('[data-k]', el).forEach(b => (b.onclick = () => { const ok = b.dataset.k === '0'; $$('[data-k]', el).forEach(q => { q.disabled = true; if (q.dataset.k === '0') q.classList.add('bien'); }); if (!ok) b.classList.add('mal'); listo(ok); }));
 };
 P.check = (el, s, listo) => {
   el.innerHTML = `<h2>${s.h}</h2><p>Ninguna app puede ver tu postura. Toma la guitarra y sé honesto contigo.</p><div class="chk">${s.l.map((t, k) => `<label><input type="checkbox" id="chk${k}"><span>${t}</span></label>`).join('')}</div>`;
@@ -71,7 +65,7 @@ P.tab = (el, s, listo) => {
       sonar: (i, t, d) => { const k = primera ? i - E8 : i; if (i % 2 === 0 && (k < 0 || C('tm').checked)) A.clic(t, i % 8 === 0); if (k >= 0 && C('tg').checked) ev.filter(e => e.ini === k).forEach(e => e.notas.forEach(n => A.nota(T.midiDe(n.c, n.t), t, { vol: e.notas.length > 1 ? .36 : .5, dur: e.dur * d * .95, x:n.x }))); },
       ver: i => { const k = primera ? i - E8 : i; if (k < 0) { msg.textContent = 'Entrada: ' + (Math.floor(i / 2) + 1); return; } if (k === 0) msg.textContent = 'Toca con el cursor.'; const n = ev.findIndex(e => e.ini <= k && k < e.ini + e.dur); if (n !== act) { if (oye && act > 0 && ev[act - 1].notas.length && !bien.has(act - 1)) g[act - 1].classList.add('no'); act = n; }
         cu.style.opacity = 1; cu.setAttribute('x', 28 + k * PXT); if (k % 4 === 0) sc.scrollTo({ left: Math.max(0, k * PXT - sc.clientWidth * .3), behavior:'smooth' }); },
-      fin: () => { const son = ev.filter(e => e.notas.length).length; if (oye) { const p = Math.round(bien.size / son * 100); msg.textContent = `Acertaste el ${p} % de las notas. ${p >= 85 ? 'Sube 4 bpm.' : 'Baja 10 bpm y repite.'}`; } else msg.textContent = 'Completo. ¿Salió limpio? Sube 4 bpm; si no, baja 10.'; if (!s._ya) { s._ya = 1; premiar(5, { tabs:1 }); } listo(true); if (C('tb').checked) { bien.clear(); act = -1; g.forEach(x => x.classList.remove('si', 'no')); vuelta(false); } else alto(); } }); };
+      fin: () => { const son = ev.filter(e => e.notas.length).length; if (oye) { const p = Math.round(bien.size / son * 100); msg.textContent = `Acertaste el ${p} % de las notas. ${p >= 85 ? 'Sube 4 bpm.' : 'Baja 10 bpm y repite.'}`; } else msg.textContent = 'Completo. ¿Salió limpio? Sube 4 bpm; si no, baja 10.'; if (!s._ya) { s._ya = 1; premiar(5, { tabs:1 }); } if (s.k && record('t>' + s.k, sec?.bpm || +$('.tempo input', el).value)) msg.textContent += ' Tu mejor tempo hasta ahora.'; listo(true); if (C('tb').checked) { bien.clear(); act = -1; g.forEach(x => x.classList.remove('si', 'no')); vuelta(false); } else alto(); } }); };
     vuelta(true);
   };
 };
@@ -100,17 +94,17 @@ P.cambio = (el, s, listo) => {
   return () => document.removeEventListener('keydown', tec);
 };
 P.juegonota = (el, s, listo) => { // s.n = cantidad (lección) o s.seg = contrarreloj
-  let r, pts = 0, err = 0, quedan = s.n, rango = 5, vivo = false;
-  el.innerHTML = `<h2>Caza notas</h2>${s.seg ? `<div class="fila chips"><label><input type="radio" name="rg" id="g5" checked><span>Trastes 0–5</span></label><label><input type="radio" name="rg" id="g12"><span>Trastes 0–12</span></label></div>` : ''}<p class="pide" role="status">Encuentra la nota que te pido en el diapasón. También puedes tocarla en tu guitarra.</p><div class="mapa"></div><div class="fila">${btn('p', IC.play, 'Empezar', 'rojo')}${btn('m', IC.mic, 'Responder con mi guitarra')}</div><p class="msg" role="status">${s.seg ? `Tu récord: ${E.rec.notas || 0}` : ''}</p>`;
+  let r, seg = 0, pts = 0, err = 0, quedan = s.n, rango = 5, vivo = false;
+  el.innerHTML = `<h2>Caza notas</h2>${s.seg ? `<div class="fila chips"><label><input type="radio" name="rg" id="g5" checked><span>Trastes 0–5</span></label><label><input type="radio" name="rg" id="g12"><span>Trastes 0–12</span></label></div>` : ''}<div class="hud" ${s.seg ? '' : 'hidden'}><span class="bar"><i style="width:100%"></i></span><b class="ac">0</b><span class="sg"></span></div><p class="pide" role="status">Encuentra la nota que te pido en el diapasón. También puedes tocarla en tu guitarra.</p><div class="mapa"></div><div class="fila">${btn('p', IC.play, 'Empezar', 'rojo')}${btn('m', IC.mic, 'Responder con mi guitarra')}</div><p class="msg" role="status">${s.seg ? `Tu récord: ${E.rec.notas || 0}` : ''}</p>`;
   const mp = $('.mapa', el), pd = $('.pide', el), msg = $('.msg', el), bp = $('[data-b=p]', el), pinta = (d = []) => { mp.innerHTML = dibNeck({ dots:d, de:0, a:rango, activo:true }); $$('.toca', mp).forEach(q => { q.onclick = () => responde(+q.dataset.c, +q.dataset.f); q.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), q.onclick()); }); };
   if (s.seg) { $('#g5', el).onchange = () => { rango = 5; pinta(); }; $('#g12', el).onchange = () => { rango = 12; pinta(); }; }
   const nueva = () => { let q; do { const c = azar(s.cuerdas || [1,2,3,4,5,6]), f = Math.floor(Math.random() * (Math.min(rango, 11) + 1)); q = { c, f, p:T.pc(T.midiDe(c, f)) }; } while ([1,3,6,8,10].includes(q.p) || (r && q.p === r.p && q.c === r.c)); r = q; pd.innerHTML = `Busca <b>${T.NOTAS[r.p]}</b> en la <b>${r.c}.ª cuerda</b>`; };
   const fin = () => { vivo = false; bp.disabled = false; pon(bp, IC.play, 'Otra vez'); A.premio(); const m = s.seg && record('notas', pts), p = puntosJuego('notas', pts * 3); premiar(p, { notas:pts }); pd.textContent = 'Terminado'; msg.textContent = `${pts} aciertos y ${err} errores, +${p} puntos.${m ? ' Nuevo récord.' : ''}`; listo(true); };
-  let pausa = false; const responde = (c, f) => { A.nota(T.midiDe(c, f)); if (!vivo || pausa) return; const ok = c === r.c && T.pc(T.midiDe(c, f)) === r.p; ok ? pts++ : err++; pausa = true;
+  let pausa = false; const responde = (c, f) => { A.nota(T.midiDe(c, f)); if (!vivo || pausa) return; const ok = c === r.c && T.pc(T.midiDe(c, f)) === r.p; ok ? (pts++, seg++, A.acierto(seg)) : (err++, seg = 0); $('.ac', el).textContent = pts; $('.sg', el).textContent = seg > 2 ? seg + ' seguidas' : ''; pausa = true;
     pinta(ok ? [[c, f, T.NOTAS[r.p]]] : [[c, f, T.NOTAS[T.pc(T.midiDe(c, f))], true], [r.c, r.f, T.NOTAS[r.p]]]); msg.textContent = `${pts} aciertos`; if (!ok) pd.innerHTML = `Eso es ${T.NOTAS[T.pc(T.midiDe(c, f))]} en la ${c}.ª. <b>${T.NOTAS[r.p]}</b> estaba en el traste ${r.f}.`;
     const k = turno; setTimeout(() => { pausa = false; if (k !== turno || !vivo) return; if (s.n && --quedan <= 0) return fin(); pinta(); nueva(); }, ok ? 450 : 1500); };
   $('[data-b=m]', el).onclick = async () => { if (!await pedirMic(msg)) return; msg.textContent = 'Te escucho: toca la nota en tu guitarra.'; let ig = 0; cada(() => { if (!vivo || pausa) { ig = 0; return; } const f = M.tono(); if (!f) { ig = 0; return; } const m = T.midiDeHz(f), o = T.midiDe(r.c, r.f); ig = Math.abs(m - o) < .5 ? ig + 1 : 0; if (ig > 6) { ig = 0; responde(r.c, r.f); } }); };
-  bp.onclick = () => { bp.disabled = true; pts = err = 0; quedan = s.n; vivo = true; pinta(); nueva(); if (s.seg) reloj(s.seg, q => pon(bp, '', q + ' s'), fin); }; pinta();
+  bp.onclick = () => { bp.disabled = true; pts = err = seg = 0; quedan = s.n; vivo = true; pinta(); nueva(); if (s.seg) reloj(s.seg, q => { pon(bp, '', q + ' s'); $('.hud i', el).style.width = q / s.seg * 100 + '%'; }, fin); }; pinta();
 };
 P.oido = (el, s, listo) => {
   const MO = { intervalos:{ n:'Intervalos', o:[['Tercera menor',3],['Tercera mayor',4],['Cuarta',5],['Quinta',7],['Octava',12]] }, acordes:{ n:'Tipo de acorde', o:[['Mayor',''],['Menor','m'],['Séptima','7'],['Mayor séptima','maj7']] } };
@@ -121,7 +115,7 @@ P.oido = (el, s, listo) => {
     const bp = $('[data-b=p]', el), msg = $('.msg', el), bs = $$('[data-i]', el); let en = false;
     const sig = () => { const [n, v] = azar(MO[mo].o); r = { n, v, b:50 + Math.floor(Math.random() * 10) }; bs.forEach(b => { b.disabled = false; b.className = ''; }); suena(); };
     bp.onclick = () => { if (en) return suena(); en = true; k = ok = 0; pon(bp, IC.play, 'Repetir sonido'); msg.textContent = `1 de ${N}`; sig(); };
-    bs.forEach((b, i) => (b.onclick = () => { const o = MO[mo].o[i], bien = o[0] === r.n; if (bien) ok++; k++; bs.forEach((q, j) => { q.disabled = true; if (MO[mo].o[j][0] === r.n) q.className = 'bien'; }); if (!bien) b.className = 'mal'; msg.textContent = bien ? 'Correcto.' : `Era ${r.n.toLowerCase()}. Escúchala otra vez.`; if (!bien) suena(); const tu = turno;
+    bs.forEach((b, i) => (b.onclick = () => { const o = MO[mo].o[i], bien = o[0] === r.n; if (bien) { ok++; A.acierto(ok); } k++; bs.forEach((q, j) => { q.disabled = true; if (MO[mo].o[j][0] === r.n) q.className = 'bien'; }); if (!bien) b.className = 'mal'; msg.textContent = bien ? 'Correcto.' : `Era ${r.n.toLowerCase()}. Escúchala otra vez.`; if (!bien) suena(); const tu = turno;
       setTimeout(() => { if (tu !== turno || !en) return; if (k >= N) { en = false; if (N === 10) record('oido', ok); const p = puntosJuego('oido', ok * 4); premiar(p, { oido:ok }); pon(bp, IC.play, 'Otra vez'); msg.textContent = `${ok} de ${N}, +${p} puntos.`; listo(true); } else { msg.textContent = `${k + 1} de ${N}`; sig(); } }, bien ? 900 : 2600); })); };
   marco();
 };
@@ -143,14 +137,14 @@ P.jam = (el, s, listo) => {
 };
 P.afinador = (el, s, listo = () => {}) => {
   let af = 'estandar', fija = -1, his = [], oye, quieto = 0, tuvo = 0;
-  el.innerHTML = `<h2>Afinador</h2><label class="sel">Afinación <select id="afi">${Object.entries(T.AFINACIONES).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></label><div class="afi"><div class="nota">–</div><div class="esc"><i></i><b></b></div><p class="msg" role="status">Activa el micrófono o toca una cuerda para oír su referencia.</p></div><div class="cds"></div><div class="fila">${btn('m', IC.mic, 'Activar micrófono', 'rojo')}</div><p class="nota-p">El sonido se analiza en tu dispositivo; no se graba ni se envía.</p>`;
-  const no = $('.nota', el), ag = $('.esc b', el), cj = $('.afi', el), msg = $('.msg', el), cds = $('.cds', el), bm = $('[data-b=m]', el);
+  el.innerHTML = `<h2>Afinador</h2><label class="sel">Afinación <select id="afi">${Object.entries(T.AFINACIONES).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></label><div class="afi"><svg viewBox="0 0 320 168" class="arco" aria-hidden="true">${[...Array(41)].map((_, i) => { const a = (-60 + i * 3) * Math.PI / 180, r = i % 10 ? 138 : 128, c = Math.abs(i - 20) <= 1 ? 'cen' : ''; return `<line class="${c}" x1="${160 + r * Math.sin(a)}" y1="${164 - r * Math.cos(a)}" x2="${160 + 152 * Math.sin(a)}" y2="${164 - 152 * Math.cos(a)}"/>`; }).join('')}<path class="agu" d="M160 164L158 34h4z"/></svg><div class="nota">–</div><p class="msg" role="status">Activa el micrófono o toca una cuerda para oír su referencia.</p></div><div class="cds"></div><div class="fila">${btn('m', IC.mic, 'Activar micrófono', 'rojo')}</div><p class="nota-p">El sonido se analiza en tu dispositivo; no se graba ni se envía.</p>`;
+  const no = $('.nota', el), ag = $('.agu', el), cj = $('.afi', el), msg = $('.msg', el), cds = $('.cds', el), bm = $('[data-b=m]', el);
   const cuerdas = () => { cds.innerHTML = T.AFINACIONES[af].m.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${fija === i}"><b>${T.NOTAS[T.pc(m)]}</b><small>${6 - i}.ª</small></button>`).join(''); $$('button', cds).forEach(b => (b.onclick = () => { const i = +b.dataset.i; fija = fija === i && mic.on ? -1 : i; if (!mic.on) A.nota(T.AFINACIONES[af].m[i], undefined, { dur:2.3 }); his = []; cuerdas(); msg.textContent = mic.on ? (fija < 0 ? 'Detección automática de cuerda.' : `Fijada la ${6 - i}.ª cuerda.`) : 'Iguala tu cuerda con este tono.'; })); }; cuerdas();
   $('#afi', el).onchange = e => { af = e.target.value; fija = -1; his = []; cuerdas(); };
   bm.onclick = async () => { if (mic.on) { oye?.parar(); M.cerrar(); pon(bm, IC.mic, 'Activar micrófono'); cj.className = 'afi'; no.textContent = '–'; return; } if (!await pedirMic(msg)) return; fija = -1; cuerdas(); pon(bm, IC.alto, 'Apagar micrófono'); msg.textContent = 'Toca una cuerda y déjala sonar.'; let f = 0;
     oye = cada(() => { if (++f % 3) return; const h = M.tono(); if (!h) { if (++quieto > 40) { his = []; } return; } quieto = 0; const m = T.midiDeHz(h); if (his.length && Math.abs(m - his.at(-1)) > 1) his = []; his.push(m); if (his.length > 7) his.shift(); if (his.length < 3) return;
       const x = [...his].sort((a, b) => a - b)[his.length >> 1], ms = T.AFINACIONES[af].m, i = fija >= 0 ? fija : ms.reduce((a, v, q) => (Math.abs(v - x) < Math.abs(ms[a] - x) ? q : a), 0), c = Math.round((x - ms[i]) * 100), ok = Math.abs(c) <= 4;
-      no.textContent = T.NOTAS[T.pc(ms[i])]; ag.style.left = 50 + Math.max(-50, Math.min(50, c)) * .94 + '%'; cj.className = 'afi on' + (ok ? ' ok' : ''); msg.textContent = ok ? 'Afinada' : `${Math.abs(c)} cents ${c < 0 ? 'abajo: tensa la cuerda' : 'arriba: afloja la cuerda'}`; $$('button', cds).forEach((b, q) => { b.classList.toggle('on', q === i); if (ok && q === i && ++tuvo > 6) { b.classList.add('ok'); tuvo = 0; } }); if ($$('.ok', cds).length === 6) listo(true); }); };
+      no.textContent = T.NOTAS[T.pc(ms[i])]; ag.style.transform = `rotate(${Math.max(-50, Math.min(50, c)) * 1.2}deg)`; cj.className = 'afi on' + (ok ? ' ok' : ''); msg.textContent = ok ? 'Afinada' : `${Math.abs(c)} cents ${c < 0 ? 'abajo: tensa la cuerda' : 'arriba: afloja la cuerda'}`; $$('button', cds).forEach((b, q) => { b.classList.toggle('on', q === i); if (ok && q === i && ++tuvo > 6) { b.classList.add('ok'); tuvo = 0; } }); if ($$('.ok', cds).length === 6) listo(true); }); };
 };
 P.metronomo = el => {
   let bpm = E.rec.bpm || 80, comp = 4, sec, toques = [];

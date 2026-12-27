@@ -10,6 +10,7 @@ App web en español para aprender guitarra eléctrica, de cero a la improvisaci�
 - **Juegos:** caza notas, oído, cambios e improvisación con cinco pistas.
 - **Herramientas:** afinador con cinco afinaciones, metrónomo progresivo, acordes, escalas y tonos para Telecaster.
 - **Progreso:** puntos, estrellas, rangos, racha con día de descanso, retos diarios, logros y repaso de lo que fallas.
+- **Púas:** ganas una por cada 10 puntos y las gastas en colores y golpeadores para tu guitarra. El color tiñe toda la app.
 
 ## Usarla en tu computador
 
@@ -40,6 +41,7 @@ Es la misma web, instalable, con icono propio, pantalla completa y uso sin conex
 | `js/curso.js` | Lecciones, preguntas, tablaturas y pistas. Aquí se agrega contenido |
 | `js/teoria.js` | Acordes, escalas, detección de tono y síntesis de cuerda |
 | `js/piezas.js` | Ejercicios, juegos y herramientas |
+| `js/guitarra.js` | Dibujo de la guitarra, acabados y costos en púas |
 | `js/estado.js` | Puntos, racha, retos, logros y guardado |
 | `js/audio.js`, `js/microfono.js`, `js/dibujos.js` | Sonido, escucha y diagramas |
 | `js/app.js` | Pantallas y flujo de las lecciones |

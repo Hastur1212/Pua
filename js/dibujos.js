@@ -6,7 +6,7 @@ export function dibAcorde(n, { titulo = true } = {}) {
   const X = i => 24 + (z ? 5 - i : i) * 17, Y = f => 34 + (f - base + 0.5) * 22; let s = '';
   for (let i = 0; i < 6; i++) s += `<line x1="${X(i)}" x2="${X(i)}" y1="34" y2="122" class="cu" stroke-width="${2.6 - i * 0.3}"/>`;
   for (let f = 0; f < 5; f++) s += `<line x1="24" x2="109" y1="${34 + f * 22}" y2="${34 + f * 22}" class="${f === 0 && base === 1 ? 'cej' : 'tr'}"/>`;
-  if (base > 1) s += `<text x="${z ? 119 : 13}" y="49" class="mini">${base}</text>`;
+  if (base > 1) s += `<text x="${z ? 126 : 7}" y="49" class="mini">${base}</text>`;
   for (const k of new Set(d.filter(Boolean))) { // cejillas: mismo dedo y mismo traste en varias cuerdas
     const q = d.map((v, i) => (v === k ? i : -1)).filter(i => i >= 0);
     if (q.length > 1 && q.every(i => t[i] === t[q[0]])) s += `<line x1="${X(q[0])}" x2="${X(q.at(-1))}" y1="${Y(t[q[0]])}" y2="${Y(t[q[0]])}" class="barra"/>`;
@@ -49,4 +49,6 @@ export const IC = {
   candado: trazo('<rect x="5" y="11" width="14" height="9" rx="2" class="f"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), fuego: trazo('<path d="M12 3c1 4 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-3.500 2-5.500 1.500.8 2 2 2 3C12 9.500 12.500 6.500 12 3Z" class="f"/>'),
   estrella: trazo('<path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9z" class="f"/>'),
 };
+IC.puas = '<svg viewBox="0 0 40 44" class="ic pu" aria-hidden="true"><path d="M20 43C13 43 1 20 1 11 1 4 10 1 20 1s19 3 19 10c0 9-12 32-19 32Z" class="f"/></svg>';
+IC.flecha = trazo('<path d="M12 5v14M6 13l6 6 6-6"/>'); IC.libro = trazo('<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>'); IC.duda = trazo('<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.200-1.500 2.300M12 18.500v.1"/>');
 export const estrellas = n => `<span class="est" aria-label="${n} de 3 estrellas">${[1,2,3].map(k => `<i class="${k <= n ? 'si' : ''}">${IC.estrella}</i>`).join('')}</span>`;

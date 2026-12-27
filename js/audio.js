@@ -41,6 +41,8 @@ export const apagado = t => golpe(t, 1800, 0.8, 0.3, 0.05);
 export const bat = { K: t => onda(t, 130, 45, 0.8, 0.25), S: t => { golpe(t, 1900, 0.6, 0.55, 0.16); onda(t, 220, 150, 0.2, 0.1); }, H: t => golpe(t, 8000, 0.8, 0.16, 0.045, 'highpass') };
 export const bajo = (m, t, dur) => onda(t, hz(m), hz(m), 0.42, dur, 'triangle');
 export const premio = () => { const t = ahora(); [64,68,71,76].forEach((m, i) => nota(m, t + i * 0.09, { vol:0.4 })); };
+export const acierto = (c = 1) => { const t = ahora(), b = 71 + Math.min(c, 6); nota(b, t, { vol:.3, dur:.5 }); nota(b + 5, t + .08, { vol:.35, dur:.8 }); };
+export const fallo = () => { const t = ahora(); nota(41, t, { vol:.4, dur:.1 }); nota(40, t + .11, { vol:.4, dur:.16 }); };
 export const callar = () => { activas.forEach(s => { try { s.stop(); } catch {} }); activas.clear(); };
 
 const vivas = new Set(); export const tocando = () => vivas.size > 0;
