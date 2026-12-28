@@ -25,7 +25,7 @@ function cuenta(el, a, z, ms = 700) { if (matchMedia('(prefers-reduced-motion:re
 // Hoja inferior para fichas y detalles
 let focoHoja; function hoja(html, al) { focoHoja = document.activeElement; H.innerHTML = `<div class="velo"></div><div class="papel" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="cerrar" aria-label="Cerrar">${IC.x}</button>${html}</div>`; H.hidden = false; $('#app').inert = true; $('.velo', H).onclick = $('.cerrar', H).onclick = bajar; $('.papel', H).focus({ preventScroll:true }); al?.(); }
 function bajar() { if (H.hidden) return; H.hidden = true; H.innerHTML = ''; if (!abierta) $('#app').inert = false; focoHoja?.isConnected && focoHoja.focus({ preventScroll:true }); }
-H.onkeydown = e => e.key === 'Escape' && bajar();
+H.onkeydown = e => { if (e.key === 'Escape') bajar(); }; // con llaves: devolver false anularía cada tecla
 const TIPO = { info:['Concepto','libro',.5], selector:['Escucha','juegos',.7], quiz:['Pregunta','duda',.3], check:['Tu técnica','ok',.8], acorde:['Acorde','ruta',.8], tab:['A tocar','play',1.5], ritmo:['Ritmo','practica',1.5], cambio:['Reto de un minuto','practica',1.3], juegonota:['Juego','estrella',1], oido:['Oído','juegos',1], eco:['Oído','juegos',1.5], jam:['Improvisa','juegos',2], afinador:['Afina','herramientas',1], _:['Elige','ruta',0] };
 function ficha(id) {
   const l = LECCIONES.find(x => x.id === id), e = E.lec[id] || 0, m = Math.max(2, Math.round(l.s.reduce((a, s) => a + TIPO[s.t][2], 0))), c = {}; l.s.forEach(s => (c[s.t] = (c[s.t] || 0) + 1));
