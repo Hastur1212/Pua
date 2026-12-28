@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../js/teoria.js';
 import { NIVELES, LECCIONES, PREGUNTAS, JAMS, TABS } from '../js/curso.js';
-import * as S from '../js/estado.js';
+import * as S from '../js/estado.js'; import * as K from '../js/canciones.js';
 let n = 0; const ok = (d, f) => { f(); n++; console.log('✓', d); };
 ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () => {
   for (const c in T.ACORDES) {
@@ -75,5 +75,13 @@ ok('púas, guitarra y áreas', () => {
 ok('unir dispositivos: nada se pierde y manda lo más reciente', () => {
   const a = { ...S.nuevo(), mod: 5, falla: {}, meta: 20, pts: 100, dias: { '2026-12-26': { pts: 100, seg: 60, h: {} } }, lec: { tele: 2 } }, b = { ...S.nuevo(), mod: 9, falla: { tele3: 2 }, meta: 5, pts: 50, dias: { '2026-12-27': { pts: 50, seg: 30, h: {} } }, lec: { oda: 3 } };
   for (const u of [S.unir(a, b), S.unir(b, a)]) { assert.deepEqual(u.lec, { tele: 2, oda: 3 }); assert.equal(u.pts, 150); assert.equal(u.meta, 5); assert.deepEqual(u.falla, { tele3: 2 }); }
+});
+ok('mis canciones: lecciones válidas, avance, próximo paso y unión', () => {
+  const ids = new Set(LECCIONES.map(l => l.id)); for (const c of K.CANCIONES) { assert(c.p.every(p => p[2].length && p[2].every(x => ids.has(x)))); assert(!ids.has(c.id)); }
+  S.reemplazar({}); const [g, st] = K.CANCIONES; assert.equal(K.avance(g).pct, 0); assert.deepEqual(K.proxima(g), { id:'tele', abre:2 });
+  S.E.prueba[1] = true; assert.equal(K.proxima(g).id, 'am'); S.terminarLeccion('am', 1); assert.equal(K.avance(g).h, 1); assert.equal(K.avance(st).h, 1); assert.equal(K.proxima(g).id, 'cambios');
+  S.E.prueba[4] = true; assert(!K.sabida('funk') && K.sabida('penta')); K.lecciones(g).forEach(x => (S.E.lec[x] = 1)); assert.equal(K.avance(g).pct, 100); assert.equal(K.proxima(g), null);
+  g.p.forEach((_, i) => K.marcar(g, i, true)); assert(K.completa(g)); assert(K.cercana().id !== g.id); const a = S.limpiar(JSON.parse(JSON.stringify(S.E))); assert.deepEqual(a.canc, S.E.canc);
+  const b = S.limpiar(a); b.canc['gotas-0'] += 9; for (const u of [S.unir(a, b), S.unir(b, a)]) assert.equal(u.canc['gotas-0'], b.canc['gotas-0']);
 });
 console.log(n + ' pruebas correctas');

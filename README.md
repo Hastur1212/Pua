@@ -8,6 +8,7 @@ App web en español para aprender guitarra eléctrica, de cero a la improvisaci�
 - **Ejercicios que suenan:** tablaturas con cursor, tempo y metrónomo; rasgueos con batería; cambios de acorde en un minuto.
 - **Micrófono (opcional):** afinador, verificación de acordes, conteo de cambios y porcentaje de notas acertadas. El audio se analiza en el dispositivo y no se guarda.
 - **Juegos:** caza notas, eco, oído, lectura, cambios e improvisación con seis pistas.
+- **Mis canciones:** tres canciones meta, con las lecciones que prepara cada parte, tu avance y lo próximo que te acerca. Se editan en `js/canciones.js`.
 - **Herramientas:** afinador con cinco afinaciones, metrónomo progresivo, acordes, escalas y tonos para Telecaster.
 - **Progreso:** puntos, estrellas, rangos, racha con día de descanso, retos diarios, logros y repaso de lo que fallas.
 - **Púas:** ganas una por cada 10 puntos y las gastas en colores y golpeadores para tu guitarra. El color tiñe toda la app.
