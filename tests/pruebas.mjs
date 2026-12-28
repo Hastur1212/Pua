@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../js/teoria.js';
 import { NIVELES, LECCIONES, PREGUNTAS, JAMS, TABS } from '../js/curso.js';
-import * as S from '../js/estado.js'; import * as K from '../js/canciones.js'; import * as G from '../js/logros.js'; import * as L from '../js/guitarra.js';
+import * as S from '../js/estado.js'; import * as K from '../js/canciones.js'; import * as J from '../js/ejercicios.js'; import * as G from '../js/logros.js'; import * as L from '../js/guitarra.js';
 let n = 0; const ok = (d, f) => { f(); n++; console.log('✓', d); };
 ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () => {
   for (const c in T.ACORDES) {
@@ -102,5 +102,13 @@ ok('medallas, reto semanal, rangos y lecciones por refrescar', () => {
   assert(S.RANGOS.length === 16 && S.RANGOS.every((x, i) => !i || x[0] > S.RANGOS[i-1][0])); for (let d = 1; d < 29; d++) assert.equal(new Set(S.retos(`2027-02-${String(d).padStart(2, '0')}`).map(r => r.id)).size, 3);
   const lum = h => { const c = [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }; for (const k in L.ACABADOS) assert(1.05 / (lum(L.ACABADOS[k][3]) + .05) >= 4.5, k);
   assert.equal(S.costo('m-ebano'), 700); assert.equal(S.costo('g-perla'), 220); assert.equal(S.limpiar({ guit:{ m:'ebano' } }).guit.m, 'ebano');
+});
+ok('gimnasio: ejercicios completos, en su escala, recomendados y sesiones', () => {
+  assert.equal(new Set(J.TODOS.map(x => x.k)).size, J.TODOS.length); for (const [a] of Object.values(J.GRUPOS)) assert(J.TODOS.filter(x => x.a === a).length >= 8, a); assert.deepEqual(Object.values(J.GRUPOS).map(g => g[0]).sort(), Object.keys(S.AREAS).sort());
+  for (const { k, s } of J.EXTRA) { assert(s.h && s.tip && s.bpm, k); if (s.t === 'ritmo') { s.ch.forEach(c => assert(T.ACORDES[c], k + c)); assert([2,4].includes(s.pat.length / 4), k); continue; } const cp = s.cp || 8, ev = T.leerTab(s.s), tot = ev.at(-1).ini + ev.at(-1).dur; assert.equal(tot % cp, 0, `${k} ${tot}`); for (let b = 0; b < tot; b += cp) assert(ev.some(e => e.ini === b), k); assert(J.mini(s, T.leerTab).includes('<rect')); }
+  const den = (k, r, i) => T.leerTab(J.EXTRA.find(x => x.k === 'x-' + k).s.s).forEach(e => e.notas.forEach(n => assert(i.includes(T.pc(T.midiDe(n.c, n.t) - r)), `${k} ${n.c}:${n.t}`))), Z = T.ESCALAS;
+  for (const k of ['pregunta','martin','baja','domay','terceras','leer']) den(k, 0, Z.mayor.i); den('solmay', 7, Z.mayor.i); for (const k of ['motivo','espacio','tresillo','trinos','semis']) den(k, 9, Z.pentam.i); den('tension', 9, Z.armonica.i); den('lamenor', 9, Z.menor.i); den('lamixo', 9, Z.mixo.i); den('triam', 9, [0,3,7]);
+  S.reemplazar({}); assert.equal(J.convienen().length, 3); assert.equal(new Set(J.convienen().map(c => c.x.a)).size, 3); const x = J.abiertos()[0]; assert.equal(S.inicio(x.k, 100), 60); S.E.rec['t>' + x.k] = x.s.bpm - 4; assert.equal(J.convienen()[0].x.k, x.k); assert.equal(S.paso(x.k, x.s.bpm), 2); S.E.rec['t>' + x.k] = x.s.bpm; assert.equal(S.paso(x.k, x.s.bpm), 3); S.E.visto['e-' + x.k] = S.HOY() - 9; assert(J.convienen().some(c => c.x.k === x.k)); assert.deepEqual(S.frias(), []);
+  S.E.prueba[5] = true; for (const a of ['', ...Object.keys(S.AREAS)]) for (const m of [5,10,20]) { const s = J.sesion(a, m); assert.equal(s.reduce((t, y) => t + y.min, 0), m, a + m); assert(s.length >= 3); assert.equal(new Set(s.map(y => y.nom)).size, s.length); } J.TODOS.forEach(y => (S.E.rec['t>' + y.k] = 200)); assert.equal(J.convienen().length, 3);
 });
 console.log(n + ' pruebas correctas');

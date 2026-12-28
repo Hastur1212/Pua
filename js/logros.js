@@ -1,7 +1,7 @@
 // Medallas por familias, medallas secretas y reto de la semana. Todo se calcula de lo que ya se guarda: nada se pierde al unir dispositivos.
-import { LECCIONES, NIVELES } from './curso.js'; import * as S from './estado.js'; import { ACABADOS, GOLPEADORES, MASTILES } from './guitarra.js';
+import { LECCIONES, NIVELES } from './curso.js'; import * as S from './estado.js'; import { TODOS } from './ejercicios.js'; import { ACABADOS, GOLPEADORES, MASTILES } from './guitarra.js';
 const vals = (o, p) => Object.entries(o).filter(([k]) => k.startsWith(p)).map(([, v]) => v), DIA = 864e5, num = f => Math.round(Date.parse(f + 'T12:00:00Z') / DIA);
-export const EJERCICIOS = LECCIONES.flatMap(l => l.s.map((s, i) => ({ k:l.id + i, bpm:s.bpm, t:s.t })).filter(s => s.t === 'tab' || s.t === 'ritmo'));
+export const EJERCICIOS = TODOS.map(x => ({ k:x.k, bpm:x.s.bpm }));
 // La racha más larga de la historia, con la misma regla de la racha actual: un descanso cada siete días.
 export function mejorRacha(dias) {
   const d = Object.keys(dias).filter(k => dias[k].pts > 0).map(num).sort((a, b) => a - b); let n = 0, desc = 7, m = 0, u = null;

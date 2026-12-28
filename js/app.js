@@ -1,6 +1,6 @@
 import { NIVELES, LECCIONES, PREGUNTAS, TABS } from './curso.js'; import * as S from './estado.js'; import { E } from './estado.js';
 import { P, $, $$, conAviso, limpiarPiezas, barajar, alPedirMic } from './piezas.js'; import { IC, estrellas, dibNeck, dibAcorde, dibPenta } from './dibujos.js';
-import { ACABADOS, GOLPEADORES, MASTILES, costo, dibGuitarra, tenir, tenirMastil, perilla } from './guitarra.js'; import { tocando, premio, acierto, fallo } from './audio.js'; import * as K from './canciones.js'; import * as G from './logros.js'; import { mic } from './microfono.js'; import * as CU from './cuenta.js'; import { cuenta as perfil } from './cuenta.js';
+import { ACABADOS, GOLPEADORES, MASTILES, costo, dibGuitarra, tenir, tenirMastil, perilla } from './guitarra.js'; import { tocando, premio, acierto, fallo } from './audio.js'; import * as K from './canciones.js'; import * as G from './logros.js'; import * as J from './ejercicios.js'; import { leerTab } from './teoria.js'; import { mic } from './microfono.js'; import * as CU from './cuenta.js'; import { cuenta as perfil } from './cuenta.js';
 const V = $('#vista'), C = $('#clase'), H = $('#hoja'); let soltar = null, abierta = false, ultimo = Date.now(), cerrarClase = null; const vistos = new Set();
 const RETOMA = 'pua-retoma', mil = n => n.toLocaleString('es-CO'), vibra = p => { try { navigator.vibrate?.(p); } catch {} };
 // Instalación en el teléfono (solo en la web propia, no dentro de Claude)
@@ -37,6 +37,18 @@ const retoSemana = () => { const w = G.semanal(); return `<a href="#${w.ir}" cla
 const semana = () => { const h = new Date(), l = (h.getDay() + 6) % 7; return `<div class="sem">${['L','M','X','J','V','S','D'].map((n, i) => { const d = new Date(h.getFullYear(), h.getMonth(), h.getDate() - l + i, 12), k = E.dias[S.hoy(d)], s = k?.pts > 0; return `<span class="${s ? 'si' : ''} ${i === l ? 'hoy' : ''}"><i>${s ? IC.puas : ''}</i>${n}</span>`; }).join('')}</div>`; };
 
 const enlaceCancion = () => { const c = K.cercana(); return c ? `<a class="chico guarda" href="#${c.id}"><span>${c.n}</span><b>${K.avance(c).pct} %</b></a>` : ''; };
+// Ejercicios: cada fila muestra su dibujo, los cuatro escalones de tempo y cuándo fue la última vez
+let filtro = 'todos'; const dias = n => n === null ? '' : n === 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
+const filaEj = (x, i, porque) => { const r = J.rec(x), p = S.paso(x.k, x.s.bpm), h = J.hace(x); return `<button type="button" data-e="${i}" class="ej">${J.mini(x.s, leerTab)}<span><b>${x.s.h}</b><small>${porque || [`${r ? `${r} de ${x.s.bpm}` : `Meta ${x.s.bpm}`} bpm`, dias(h)].filter(Boolean).join(', ')}</small><span class="pips" role="img" aria-label="${p} de 4 escalones">${[0,1,2,3].map(k => `<i class="${k < p ? 'si' : ''} ${k === 2 ? 'mt' : ''}"></i>`).join('')}</span></span></button>`; };
+const tocaEj = (l, i) => clase({ n:l[i].s.h, s:[{ ...l[i].s, ini:S.inicio(l[i].k, l[i].s.bpm), sig: l[i + 1] ? () => { cerrarClase(); tocaEj(l, i + 1); } : null }], modo:'suelto' });
+const conFilas = l => $$('[data-e]').forEach(b => (b.onclick = () => tocaEj(l, +b.dataset.e)));
+function medida() {
+  let a = '', m = 10; const ra = (n, v, t, c) => `<label><input type="radio" name="${n}" value="${v}" ${c ? 'checked' : ''}><span>${t}</span></label>`;
+  hoja(`<h2>Arma tu sesión</h2><p>Escogemos lo que más te falta y te llevamos el tiempo.</p><h3>¿Qué quieres trabajar?</h3><div class="fila chips">${ra('ma', '', 'De todo', 1)}${Object.values(J.GRUPOS).filter(g => J.abiertos(g[0]).length > 1).map(g => ra('ma', g[0], g[0])).join('')}</div><h3>¿Cuánto tiempo tienes?</h3><div class="fila chips">${[5,10,20].map(x => ra('mt', x, `${x} min`, x === 10)).join('')}</div><ol class="plan"></ol><button type="button" class="b fuerte ancha" id="va">${IC.play}<span>Empezar</span></button>`, () => {
+    let s; const pl = () => { s = J.sesion(a, m); $('.plan', H).innerHTML = s.map(x => `<li><span>${x.nom}</span><b>${x.min} min</b></li>`).join(''); }; pl();
+    $$('[name=ma]', H).forEach(r => (r.onchange = () => { a = r.value; pl(); })); $$('[name=mt]', H).forEach(r => (r.onchange = () => { m = +r.value; pl(); })); $('#va').onclick = () => { bajar(); clase({ n:'Tu sesión', s, modo:'rutina' }); }; });
+}
+
 const VIS = {
   ruta() {
     const fr = S.frias(), sg = S.siguiente(), nuevo = !Object.keys(E.lec).length, X = [33, 6, 58, 33, 60, 14], act = sg ? sg.nivel : 5, hechos = S.retos().filter(r => reto(r) >= r.m).length;
@@ -51,13 +63,22 @@ const VIS = {
     $$('[data-ver]').forEach(b => (b.onclick = () => { const k = +b.dataset.ver; vistos.has(k) ? vistos.delete(k) : vistos.add(k); pinta(true); $(`[data-ver="${k}"]`)?.focus({ preventScroll:true }); })); conTarjeta(); $('#ver-retos').onclick = verRetos; $('#r-cta')?.addEventListener('click', () => formulario('crear'));
   },
   practica() {
-    const f = Object.entries(E.falla).filter(([, v]) => v > 0).length, ej = LECCIONES.filter(l => S.abierto(l.nivel)).flatMap(l => l.s.map((s, i) => ({ s:{ ...s, k:l.id + i }, l, a:S.areaDe(l.id) })).filter(x => x.s.t === 'tab' || x.s.t === 'ritmo')), ar = ['Todo', ...new Set(ej.map(x => x.a))], ya = (E.dias[S.hoy()]?.h.rutina || 0) > 0;
+    const f = Object.entries(E.falla).filter(([, v]) => v > 0).length, conv = J.convienen(), ya = (E.dias[S.hoy()]?.h.rutina || 0) > 0;
     V.innerHTML = `<div class="pag"><h1>Practicar</h1><section class="setlist"><div class="cinta" aria-hidden="true"></div><h2>Setlist de hoy</h2><ol>${rutina().map(s => `<li><span>${s.nom}</span><b>${s.min} min</b></li>`).join('')}</ol><button type="button" class="b fuerte" id="ru">${IC.play}<span>${ya ? 'Tocarla otra vez' : 'Empezar, 10 minutos'}</span></button></section>
     <section class="repaso"><div><h2>${f ? `${f} ${f === 1 ? 'pregunta' : 'preguntas'} por reforzar` : 'Repaso rápido'}</h2><p>${f ? 'Vuelven hasta que las aciertes.' : 'Cinco preguntas de lo que ya viste.'}</p></div><button type="button" class="b" id="re"><span>Repasar</span></button></section>
     ${S.frias().length ? `<section><h2>Para que no se te olvide</h2><p>Hace rato no las tocas. Refrescar cada una suma 30 puntos.</p><div class="pasos-c">${S.frias().slice(0, 4).map(id => `<button type="button" data-lc="${id}">${IC.play}<span>${LECCIONES.find(x => x.id === id).n}</span></button>`).join('')}</div></section>` : ''}
     <section><h2>Mis canciones</h2><div class="discos">${K.CANCIONES.map(c => { const a = K.avance(c), t = K.completa(c); return `<a href="#${c.id}" style="--c:${c.c}">${K.vinilo(c, a.pct)}<span><b>${c.n}</b><small>${c.a}</small><em>${t ? 'Ya la tocas' : `${a.pct} %`}</em></span></a>`; }).join('')}</div></section>
-    <h2>Ejercicios</h2><div class="fila chips">${ar.map((a, i) => `<label><input type="radio" name="ar" id="ar${i}" value="${a}" ${i ? '' : 'checked'}><span>${a}</span></label>`).join('')}</div><ul class="lista">${ej.map((x, i) => { const b = E.rec['t>' + x.s.k] || 0; return `<li data-a="${x.a}"><button type="button" data-e="${i}"><i>${IC[x.s.t === 'tab' ? 'ruta' : 'practica']}</i><span><b>${x.s.h}</b><small>${x.a}, nivel ${x.l.nivel + 1}</small></span><em class="${b >= x.s.bpm ? 'ok' : ''}">${b ? `${b} bpm` : `Meta ${x.s.bpm}`}${b && b < x.s.bpm ? `<small>meta ${x.s.bpm}</small>` : b ? '<small>meta lograda</small>' : ''}</em></button></li>`; }).join('')}</ul></div>`;
-    $('#ru').onclick = () => clase({ n:'Setlist de hoy', s:rutina(), modo:'rutina' }); $('#re').onclick = repaso; $$('[data-lc]').forEach(b => (b.onclick = () => ficha(b.dataset.lc))); $$('[data-e]').forEach(b => (b.onclick = () => clase({ n:ej[b.dataset.e].l.n, s:[{ ...ej[b.dataset.e].s }], modo:'suelto' }))); $$('[name=ar]').forEach(r => (r.onchange = () => $$('.lista li').forEach(li => (li.hidden = r.value !== 'Todo' && li.dataset.a !== r.value))));
+    <section id="gim"><h2>Ejercicios</h2><h3>Te convienen hoy</h3><ul class="lista">${conv.map((c, i) => `<li>${filaEj(c.x, i, c.porque)}</li>`).join('')}</ul>
+    <button type="button" class="medida" id="med">${IC.herramientas}<span><b>Arma tu sesión</b><small>Elige qué trabajar y cuántos minutos tienes</small></span></button>
+    <h3>Por área</h3><div class="areas">${Object.entries(J.GRUPOS).map(([id, [a, d]]) => { const l = J.abiertos(a), n = l.filter(J.logrado).length; return `<a href="#g-${id}"><b>${a}</b><small>${d}</small><span class="bar"><i style="width:${l.length ? n / l.length * 100 : 0}%"></i></span><small>${l.length ? `${n} de ${l.length} en su meta` : 'Se abre más adelante'}</small></a>`; }).join('')}</div></section></div>`;
+    $('#ru').onclick = () => clase({ n:'Setlist de hoy', s:rutina(), modo:'rutina' }); $('#re').onclick = repaso; $$('[data-lc]').forEach(b => (b.onclick = () => ficha(b.dataset.lc))); conFilas(conv.map(c => c.x)); $('#med').onclick = medida;
+  },
+  gimnasio() {
+    const [a, d] = J.GRUPOS[sub.slice(2)], l = J.abiertos(a), n = l.filter(J.logrado).length, F = { todos:['Todos', () => true], falta:['Por lograr', x => !J.logrado(x)], nuevo:['Sin tocar', x => !J.rec(x)], ok:['En su meta', J.logrado] }, ve = l.filter((F[filtro] || F.todos)[1]), cer = J.TODOS.filter(x => x.a === a && !S.abierto(x.nivel));
+    V.innerHTML = `<div class="pag"><a class="vuelve" href="#practica">Practicar</a><h1>${a}</h1><p>${d}. ${n} de ${l.length} en su meta.</p><span class="bar gorda"><i style="width:${l.length ? n / l.length * 100 : 0}%"></i></span>
+    <div class="fila chips">${Object.entries(F).map(([k, [t, f]]) => `<label><input type="radio" name="fi" id="fi-${k}" value="${k}" ${k === filtro ? 'checked' : ''}><span>${t} ${l.filter(f).length}</span></label>`).join('')}</div>
+    ${ve.length ? [0,1,2,3,4,5].map(k => { const g = ve.filter(x => x.nivel === k); return g.length ? `<h3>Nivel ${k + 1}</h3><ul class="lista">${g.map(x => `<li>${filaEj(x, ve.indexOf(x))}</li>`).join('')}</ul>` : ''; }).join('') : `<p>${l.length ? 'No hay ejercicios con este filtro.' : 'Los de esta área se abren al avanzar en la Ruta.'}</p>`}${cer.length ? `<p class="mas-e">${IC.candado}<span>${cer.length} más al abrir ${(v => v.length > 1 ? `los niveles ${v.join(', ').replace(/, (\d)$/, ' y $1')}` : `el nivel ${v[0]}`)([...new Set(cer.map(x => x.nivel + 1))])}.</span></p>` : ''}</div>`;
+    $$('[name=fi]').forEach(r => (r.onchange = () => { filtro = r.value; pinta(true); $(`#fi-${filtro}`)?.focus({ preventScroll:true }); })); conFilas(ve);
   },
   cancion() {
     const c = K.CANCIONES.find(x => x.id === sub), a = K.avance(c), px = K.proxima(c), l = px && LECCIONES.find(x => x.id === px.id), t = K.completa(c);
@@ -67,7 +88,7 @@ const VIS = {
     <ol class="partes-c">${c.p.map((p, i) => { const h = p[2].filter(K.sabida).length; return `<li><header><div><h2>${p[0]}</h2><p>${p[1]}</p></div><b class="${h === p[2].length ? 'ok' : ''}">${h === p[2].length ? 'Preparada' : `${h} de ${p[2].length}`}</b></header><div class="pasos-c">${p[2].map(id => { const x = LECCIONES.find(y => y.id === id), ab = S.abierto(x.nivel), s = K.sabida(id); return `<button type="button" data-lc="${id}" class="${s ? 'si' : ''}" ${ab ? '' : 'disabled'}>${s ? IC.ok : ab ? IC.play : IC.candado}<span>${x.n}${ab ? '' : `<small>Nivel ${x.nivel + 1}</small>`}</span></button>`; }).join('')}</div>${(() => { const s = K.estudio(c, i), b = E.rec['t>' + s.k] || 0; return `<button type="button" class="estu" data-es="${i}">${IC.play}<span><b>${s.h}</b><small>Estudio original, ${b ? (b >= s.bpm ? `${b} bpm, meta lograda` : `${b} de ${s.bpm} bpm`) : `meta ${s.bpm} bpm`}</small></span></button>`; })()}<label class="int"><input type="checkbox" data-pt="${i}" ${K.tocada(c, i) ? 'checked' : ''}><span>Esta parte ya me sale</span></label></li>`; }).join('')}</ol>
     <p>Los estudios son piezas compuestas para Púa: entrenan lo que pide cada parte con otras notas. Las notas exactas de la canción sácalas de oído o de una tablatura oficial.</p><a class="b" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${c.a} ${c.n}`)}" target="_blank" rel="noopener"><span>Buscarla en YouTube</span></a></div>`;
     $('#px')?.addEventListener('click', () => leccion(l.id)); $$('[data-lc]').forEach(b => (b.onclick = () => ficha(b.dataset.lc)));
-    $$('[data-es]').forEach(b => (b.onclick = () => clase({ n:c.n, s:[K.estudio(c, +b.dataset.es)], modo:'suelto' })));
+    $$('[data-es]').forEach(b => (b.onclick = () => clase({ n:c.n, s:[(e => ({ ...e, ini:S.inicio(e.k, e.bpm) }))(K.estudio(c, +b.dataset.es))], modo:'suelto' })));
     $$('[data-pt]').forEach(x => (x.onchange = () => { const i = +x.dataset.pt; K.marcar(c, i, x.checked); if (x.checked && K.completa(c)) { confeti(); premio(); tostada(`¡Ya tocas ${c.n}!`); } pinta(true); $(`[data-pt="${i}"]`)?.focus({ preventScroll:true }); }));
   },
   juegos() {
@@ -151,10 +172,10 @@ const verRetos = () => hoja(`<h2>Retos de hoy</h2><p>Cada uno da 4 púas; los tr
 const verRacha = () => { const r = S.racha(); hoja(`<div class="gran-r">${IC.fuego}<b>${r}</b></div><h2>${r === 0 ? 'Empieza tu racha hoy' : r === 1 ? 'Un día tocando' : `${r} días tocando`}</h2>${semana()}<p>Suma un día cada vez que ganas puntos. Un descanso cada siete días no la rompe.</p>`); };
 
 function rutina() {
-  const k = Math.max(0, ...NIVELES.map((_, i) => (S.abierto(i) ? i : 0))), de = t => LECCIONES.filter(l => l.nivel <= k && l.nivel >= k - 1).flatMap(l => l.s).filter(s => s.t === t), d = Math.floor(Date.now() / 864e5), hist = LECCIONES.filter(l => l.nivel <= Math.max(1, k)).flatMap(l => l.s).filter(s => s.t === 'cambio');
-  const peor = [...hist].sort((a, b) => (E.rec['c>' + [a.a, a.b].sort().join('>')] || 0) / a.meta - (E.rec['c>' + [b.a, b.b].sort().join('>')] || 0) / b.meta)[0], tabs = de('tab'), rit = de('ritmo');
+  const k = Math.max(0, ...NIVELES.map((_, i) => (S.abierto(i) ? i : 0))), d = Math.floor(Date.now() / 864e5), hist = LECCIONES.filter(l => l.nivel <= Math.max(1, k)).flatMap(l => l.s).filter(s => s.t === 'cambio');
+  const peor = [...hist].sort((a, b) => (E.rec['c>' + [a.a, a.b].sort().join('>')] || 0) / a.meta - (E.rec['c>' + [b.a, b.b].sort().join('>')] || 0) / b.meta)[0], cv = J.convienen()[0].x;
   return [{ t:'afinador', min:1, nom:'Afina la guitarra' }, { t:'tab', h:'Calentamiento: la araña', bpm:60 + k * 8, s:TABS.arana, tip:'Suave y parejo. Solo despierta los dedos.', min:2, nom:'Calentamiento' },
-    { ...peor, min:2, nom:`Cambios ${peor.a} y ${peor.b}, tu pareja más floja` }, { ...(rit.length && d % 2 ? rit[d % rit.length] : tabs[d % tabs.length]), min:3, nom:'Ejercicio de tu nivel' }, { t:'jam', libre:1, id:(k < 3 ? ['rock','reggae','balada'] : ['blues','lenta','dorico','noche','funk','camino','bossa'])[d % (k < 3 ? 3 : 7)], min:2, nom:'Improvisa' }];
+    { ...peor, min:2, nom:`Cambios ${peor.a} y ${peor.b}, tu pareja más floja` }, { ...cv.s, ini:S.inicio(cv.k, cv.s.bpm), min:3, nom:cv.s.h }, { t:'jam', libre:1, id:(k < 3 ? ['rock','reggae','balada'] : ['blues','lenta','dorico','noche','funk','camino','bossa'])[d % (k < 3 ? 3 : 7)], min:2, nom:'Improvisa' }];
 }
 function repaso() {
   const vistas = PREGUNTAS.filter(q => E.lec[q.lec]), malas = PREGUNTAS.filter(q => E.falla[q.id] > 0), base = vistas.length >= 5 ? vistas : PREGUNTAS.filter(q => q.nivel === 0);
@@ -216,11 +237,11 @@ function bienvenida() {
     $$('[data-c]', C).forEach(b => (b.onclick = () => { E.guit = { ...E.guit, c:b.dataset.c }; tenir(b.dataset.c); $('#esc').innerHTML = dibGuitarra(E.guit, { mastil:60 }); $$('[data-c]', C).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
     if ($('#ya')) $('#ya').onclick = () => { cierra(); niv ? prueba(niv) : leccion('tele'); }; $('#pc').focus({ preventScroll:true }); }; va();
 }
-let sub = ''; const SUB = { afinador:'herramientas', metronomo:'herramientas', acordes:'herramientas', escalas:'herramientas', tonos:'herramientas', ...Object.fromEntries(K.CANCIONES.map(c => [c.id, 'cancion'])) };
+let sub = ''; const SUB = { afinador:'herramientas', metronomo:'herramientas', acordes:'herramientas', escalas:'herramientas', tonos:'herramientas', ...Object.fromEntries(K.CANCIONES.map(c => [c.id, 'cancion'])), ...Object.fromEntries(Object.keys(J.GRUPOS).map(g => ['g-' + g, 'gimnasio'])) };
 const pararVista = () => { limpiarPiezas(); soltar?.(); soltar = null; };
 function pinta(quieta) {
-  if (abierta) return; pararVista(); luz?.release(); const h = location.hash.slice(1); sub = SUB[h] ? h : ''; const v = sub ? SUB[sub] : VIS[h] && h !== 'cancion' ? h : 'ruta'; VIS[v](); document.body.dataset.v = v; tenir(E.guit.c); tenirMastil(E.guit.m);
-  $$('nav a').forEach(a => (a.getAttribute('href') === '#' + (v === 'cancion' ? 'practica' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); if (!quieta) scrollTo(0, 0);
+  if (abierta) return; pararVista(); luz?.release(); const h = location.hash.slice(1); sub = SUB[h] ? h : ''; const v = sub ? SUB[sub] : VIS[h] && h !== 'cancion' && h !== 'gimnasio' ? h : 'ruta'; VIS[v](); document.body.dataset.v = v; tenir(E.guit.c); tenirMastil(E.guit.m);
+  $$('nav a').forEach(a => (a.getAttribute('href') === '#' + (v === 'cancion' || v === 'gimnasio' ? 'practica' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); if (!quieta) scrollTo(0, 0);
 }
 $('.marca').insertAdjacentHTML('afterbegin', IC.pua); $$('nav a').forEach(a => a.insertAdjacentHTML('afterbegin', IC[a.getAttribute('href').slice(1)])); $('.ra').insertAdjacentHTML('afterbegin', IC.fuego); $('.pt').insertAdjacentHTML('afterbegin', IC.puas);
 $('#b-racha').onclick = verRacha; $('#b-puas').onclick = () => (location.hash = 'perfil');

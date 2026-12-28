@@ -110,4 +110,8 @@ export function terminarLeccion(id, est, ganado = 0) {
 }
 // Tope diario por juego para premiar la variedad y no la repetición.
 export function puntosJuego(j, p) { const d = dia(), u = d.h['tope-'+j] || 0, x = Math.max(0, Math.min(p, 100 - u)); d.h['tope-'+j] = u + x; return x; }
+// Escalera de tempo de cada ejercicio: 60, 80, 100 y 120 % de la meta.
+export const PASOS = [['Lento',.6],['Firme',.8],['Meta',1],['Sobrado',1.2]], tempoDe = (bpm, i) => Math.round(bpm * PASOS[i][1]);
+export const paso = (k, bpm) => PASOS.filter((_, i) => (E.rec['t>' + k] || 0) >= tempoDe(bpm, i)).length;
+export const inicio = (k, bpm) => { const r = E.rec['t>' + k] || 0; return Math.max(40, Math.min(200, !r ? tempoDe(bpm, 0) : r < tempoDe(bpm, 3) ? r + 4 : r)); };
 export const record = (k, v) => { const mejor = v > (E.rec[k] || 0); if (mejor) E.rec[k] = v; return mejor; };
