@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../js/teoria.js';
 import { NIVELES, LECCIONES, PREGUNTAS, JAMS, TABS } from '../js/curso.js';
-import * as S from '../js/estado.js'; import * as K from '../js/canciones.js';
+import * as S from '../js/estado.js'; import * as K from '../js/canciones.js'; import * as G from '../js/logros.js'; import * as L from '../js/guitarra.js';
 let n = 0; const ok = (d, f) => { f(); n++; console.log('✓', d); };
 ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () => {
   for (const c in T.ACORDES) {
@@ -83,5 +83,24 @@ ok('mis canciones: lecciones válidas, avance, próximo paso y unión', () => {
   S.E.prueba[4] = true; assert(!K.sabida('funk') && K.sabida('penta')); K.lecciones(g).forEach(x => (S.E.lec[x] = 1)); assert.equal(K.avance(g).pct, 100); assert.equal(K.proxima(g), null);
   g.p.forEach((_, i) => K.marcar(g, i, true)); assert(K.completa(g)); assert(K.cercana().id !== g.id); const a = S.limpiar(JSON.parse(JSON.stringify(S.E))); assert.deepEqual(a.canc, S.E.canc);
   const b = S.limpiar(a); b.canc['gotas-0'] += 9; for (const u of [S.unir(a, b), S.unir(b, a)]) assert.equal(u.canc['gotas-0'], b.canc['gotas-0']);
+});
+ok('estudios de canciones: compases completos, acordes válidos y notas en su escala', () => {
+  for (const c of K.CANCIONES) c.p.forEach((_, i) => { const s = K.estudio(c, i), id = `${c.id}-${i}`; assert(s.h && s.bpm && s.tip, id);
+    if (s.t === 'ritmo') { s.ch.forEach(x => assert(T.ACORDES[x], id + x)); assert([2, 4].includes(s.pat.length / (s.comp || 4)), id); return; }
+    const cp = s.cp || 8, ev = T.leerTab(s.s), tot = ev.at(-1).ini + ev.at(-1).dur; assert.equal(tot % cp, 0, id + ' ' + tot); for (let b = 0; b < tot; b += cp) assert(ev.some(e => e.ini === b), `${id} compás ${b / cp + 1}`); });
+  const den = (id, i, r, e) => T.leerTab(K.estudio(K.CANCIONES.find(c => c.id === id), i).s).forEach(v => v.notas.forEach(x => assert(T.ESCALAS[e].i.includes(T.pc(T.midiDe(x.c, x.t) - r)), `${id}${i} ${x.c}:${x.t}`)));
+  den('shine', 1, 7, 'pentam'); den('shine', 3, 7, 'pentam'); den('shine', 4, 7, 'menor'); den('shine', 0, 7, 'menor'); den('stairway', 3, 9, 'menor');
+});
+ok('medallas, reto semanal, rangos y lecciones por refrescar', () => {
+  assert(G.TOTAL >= 100); assert.equal(new Set(G.FAMILIAS.map(f => f.id)).size, G.FAMILIAS.length); G.FAMILIAS.forEach(f => assert(f.metas.every((m, i) => !i || m > f.metas[i-1]), f.id));
+  const dd = (...x) => Object.fromEntries(x.map(k => [k, { pts:5, seg:0, h:{} }])); assert.equal(G.mejorRacha(dd('2026-01-01','2026-01-02','2026-01-04','2026-01-05','2026-01-20')), 4); assert.equal(G.mejorRacha({}), 0);
+  S.reemplazar({}); const r = S.terminarLeccion('tele', 3, 30); assert(r.med.some(m => m.nom === 'Recorrer el mástil')); assert(G.ganada('ruta', 0)); assert.equal(S.terminarLeccion('tele', 3).med.length, 0);
+  assert.equal(S.puas(), Math.floor(S.E.pts / 10) + Object.keys(S.E.logros).reduce((t, k) => t + (S.PREMIOS[k.match(/-([0-4])$/)?.[1]] || 0), 0));
+  assert.deepEqual(S.frias(), []); S.E.visto.tele -= 40; assert.deepEqual(S.frias(), ['tele']); assert.equal(S.terminarLeccion('tele', 3).base, 30); assert.deepEqual(S.frias(), []);
+  for (let i = 0; i < 5; i++) { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + i); const x = (S.E.dias[S.hoy(d)] ||= { pts:0, seg:0, h:{} }); x.seg = 1e4; x.pts = 5; x.h.cambios = 100; x.h.rutina = 2; x.h.oido = 20; x.h.tabs = 5; x.h.jam = 3; x.h['ok-a'] = x.h['ok-b'] = 1; }
+  const p = S.E.pts; S.sumar(1); assert(G.semanal().ok); assert(S.E.pts >= p + 151); const q = S.E.pts; S.sumar(1); assert.equal(S.E.pts, q + 1);
+  assert(S.RANGOS.length === 16 && S.RANGOS.every((x, i) => !i || x[0] > S.RANGOS[i-1][0])); for (let d = 1; d < 29; d++) assert.equal(new Set(S.retos(`2027-02-${String(d).padStart(2, '0')}`).map(r => r.id)).size, 3);
+  const lum = h => { const c = [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }; for (const k in L.ACABADOS) assert(1.05 / (lum(L.ACABADOS[k][3]) + .05) >= 4.5, k);
+  assert.equal(S.costo('m-ebano'), 700); assert.equal(S.costo('g-perla'), 220); assert.equal(S.limpiar({ guit:{ m:'ebano' } }).guit.m, 'ebano');
 });
 console.log(n + ' pruebas correctas');

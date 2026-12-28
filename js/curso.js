@@ -360,6 +360,10 @@ export const JAMS = {
   balada: { n:'Balada en Sol', bpm:72, feel:'balada', c:['G','D','Em','C'], esc:['pentaM',7], de:2, a:5, tip:'Notas largas con vibrato.' },
   bossa: { n:'Bossa en Do', bpm:108, feel:'bossa', c:['Dm7','G7','Cmaj7','Cmaj7'], esc:['mayor',0], de:2, a:5, tip:'Aterriza en la tercera de cada acorde.' },
   funk: { n:'Funk en Mi', bpm:98, feel:'funk', c:['E9','E9','E9','D9'], esc:['mixo',4], de:5, a:9, tip:'Toca pocas notas, muy a tiempo.' },
+  lenta: { n:'Balada lenta en Sol menor', bpm:56, feel:'balada', c:['Gm','Gm','Cm','Cm','Dm','Cm','Gm','Dm'], esc:['pentam',7], de:3, a:6, tip:'Una nota larga dice más que diez rápidas.' },
+  reggae: { n:'Reggae en La', bpm:84, feel:'reggae', c:['A','Bm','A','E'], esc:['pentaM',9], de:4, a:7, tip:'Responde en los huecos, no encima del corte.' },
+  camino: { n:'Rock de carretera en Mi menor', bpm:112, feel:'rock', c:['Em','G','D','A'], esc:['pentam',4], de:12, a:15, tip:'Estás en el traste 12: la misma caja, una octava arriba.' },
+  noche: { n:'Pop latino en Re menor', bpm:96, feel:'bossa', c:['Dm','B♭','Gm','A7'], esc:['armonica',2], de:5, a:9, tip:'El Do♯ aparece sobre La7: ahí está la tensión.' },
 };
 export const LECCIONES = NIVELES.flatMap((n, k) => n.l.map(l => ({ ...l, nivel: k })));
 export const PREGUNTAS = LECCIONES.flatMap(l => l.s.map((s, k) => ({ ...s, id: l.id + k, nivel: l.nivel, lec: l.id })).filter(s => s.t === 'quiz'));
