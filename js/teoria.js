@@ -30,7 +30,7 @@ export const ACORDES = {
   'Em7': A('0 2 2 0 3 0','012030'), 'Am7': A('x 0 2 0 1 0','002010'), 'Dm7': A('x x 0 2 1 1','000211'),
   'Cmaj7': A('x 3 2 0 0 0','032000'), 'Gmaj7': A('3 2 0 0 0 2','320001'), 'Dmaj7': A('x x 0 2 2 2','000111'),
   'Cadd9': A('x 3 2 0 3 0','021030'), 'Dsus4': A('x x 0 2 3 3','000134'), 'Dsus2': A('x x 0 2 3 0','000130'),
-  'Asus2': A('x 0 2 2 0 0','001200'), 'Bm7♭5': A('x 2 3 2 3 x','013240'),
+  'Asus2': A('x 0 2 2 0 0','001200'), 'Amaj7': A('x 0 2 1 2 0','002130'), 'Csus2': A('x 3 0 0 1 3','030014'), 'G·ancla': A('3 2 0 0 3 3','210034'), 'Cadd9·ancla': A('x 3 2 0 3 3','021034'), 'Bm7♭5': A('x 2 3 2 3 x','013240'),
   'F7': A('1 3 1 2 1 1','131211'), 'Gm7': A('3 5 3 3 3 3','131111'), 'Bm7': A('x 2 4 2 3 2','013121'),
   'E5': A('0 2 2 x x x','013000'), 'A5': A('x 0 2 2 x x','001300'), 'G5': A('3 5 5 x x x','134000'),
   'C5': A('x 3 5 5 x x','013400'), 'D5': A('x 5 7 7 x x','013400'),
@@ -41,7 +41,13 @@ export const ACORDES = {
 export const FORMULAS = { '':[0,4,7], 'm':[0,3,7], '7':[0,4,7,10], 'm7':[0,3,7,10], 'maj7':[0,4,7,11], '5':[0,7],
   'add9':[0,2,4,7], 'sus4':[0,5,7], 'sus2':[0,2,7], 'm7♭5':[0,3,6,10], '9':[0,2,4,7,10], '7♯9':[0,3,4,7,10] };
 export const TIPOS = { '':'mayor','m':'menor','7':'séptima','m7':'menor séptima','maj7':'mayor séptima','5':'power chord',
-  'add9':'con novena','sus4':'suspendido 4','sus2':'suspendido 2','m7♭5':'semidisminuido','9':'novena','7♯9':'séptima con novena aumentada' };
+  'add9':'con novena agregada','sus4':'suspendido con cuarta','sus2':'suspendido con segunda','m7♭5':'semidisminuido','9':'séptima con novena','7♯9':'séptima con novena aumentada' };
+// Número de cada nota de la fórmula, contando desde la raíz.
+const GRADOS = { '':[1,3,5], 'm':[1,3,5], '7':[1,3,5,7], 'm7':[1,3,5,7], 'maj7':[1,3,5,7], '5':[1,5], 'add9':[1,9,3,5], 'sus4':[1,4,5], 'sus2':[1,2,5], 'm7♭5':[1,3,5,7], '9':[1,9,3,5,7], '7♯9':[1,9,3,5,7] };
+const LET = ['Do','Re','Mi','Fa','Sol','La','Si'], LP = [0,2,4,5,7,9,11];
+// Escribe una nota con la letra que le toca: en La blues la quinta disminuida es Mi♭, no Re♯.
+const escribe = (l, alt, semis, g) => { const i = (l + g - 1) % 7, d = (pc(LP[l] + alt + semis) - LP[i] + 18) % 12 - 6; return LET[i] + (d > 0 ? '♯'.repeat(d) : '♭'.repeat(-d)); };
+export const ver = c => c.replace('·ancla', ''); // nombre que se muestra
 const LETRA = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 export function leerAcorde(n) {
   const m = n.split('·')[0].match(/^([A-G])([♯♭]?)(.*)$/);
@@ -52,15 +58,20 @@ export const nombreAcorde = n => {
   return (alt === '♭' ? NOTAS[pc(raiz + 1)] + '♭' : NOTAS[raiz]) + ' ' + TIPOS[tipo];
 };
 export const notasAcorde = n => { const { raiz, tipo } = leerAcorde(n); return FORMULAS[tipo].map(i => pc(raiz + i)); };
+// Notas que suenan en un acorde, con su número: Cadd9 → 1 Do, 3 Mi, 5 Sol, 9 Re.
+export const notasDe = n => { const { raiz, tipo, alt } = leerAcorde(n), l = 'CDEFGAB'.indexOf(n[0]), a = alt === '♯' ? 1 : alt === '♭' ? -1 : 0, s = new Set(midisAcorde(n).map(pc)); return FORMULAS[tipo].map((x, i) => ({ g:GRADOS[tipo][i], n:escribe(l, a, x, GRADOS[tipo][i]), p:pc(raiz + x) })).filter(x => s.has(x.p)).sort((p, q) => p.g - q.g); };
 export const midisAcorde = n => ACORDES[n].t.map((t, i) => (t < 0 ? null : EST[i] + t)).filter(x => x !== null);
 
 export const ESCALAS = {
-  pentam: { n:'Pentatónica menor', i:[0,3,5,7,10] }, pentaM: { n:'Pentatónica mayor', i:[0,2,4,7,9] },
-  blues: { n:'Blues', i:[0,3,5,6,7,10] }, mayor: { n:'Mayor', i:[0,2,4,5,7,9,11] },
+  pentam: { n:'Pentatónica menor', i:[0,3,5,7,10], g:[1,3,4,5,7] }, pentaM: { n:'Pentatónica mayor', i:[0,2,4,7,9], g:[1,2,3,5,6] },
+  blues: { n:'Blues', i:[0,3,5,6,7,10], g:[1,3,4,5,5,7] }, mayor: { n:'Mayor', i:[0,2,4,5,7,9,11] },
   menor: { n:'Menor natural', i:[0,2,3,5,7,8,10] }, dorico: { n:'Dórico', i:[0,2,3,5,7,9,10] },
   mixo: { n:'Mixolidio', i:[0,2,4,5,7,9,10] }, armonica: { n:'Menor armónica', i:[0,2,3,5,7,8,11] },
   lidio: { n:'Lidio', i:[0,2,4,6,7,9,11] }, frigio: { n:'Frigio', i:[0,1,3,5,7,8,10] },
 };
+
+// Nombres de una escala con la raíz (♯ o ♭) que necesite menos alteraciones.
+export const deletrea = (raiz, esc) => { const { i, g } = ESCALAS[esc]; return LP.flatMap((p, l) => [0, 1, -1].filter(a => pc(p + a) === pc(raiz)).map(a => i.map((x, k) => escribe(l, a, x, g ? g[k] : k + 1)))).sort((a, b) => a.join('').replace(/[^♯♭]/g, '').length - b.join('').replace(/[^♯♭]/g, '').length)[0]; };
 
 // "6:0 5:2h*2 6:0+5:2*4 -*2" → notas con inicio y duración en corcheas.
 // Sufijos: n armónico natural, t tapping, b bending, h ligado ascendente, p ligado descendente, s slide, m palm mute

@@ -1,5 +1,5 @@
 // Diagramas en SVG: acordes, mástil y tablatura.
-import { ACORDES, ESCALAS, NOTAS, midiDe, pc, leerTab } from './teoria.js';
+import { ACORDES, ESCALAS, NOTAS, midiDe, pc, leerTab, deletrea, ver } from './teoria.js';
 import { E } from './estado.js';
 export function dibAcorde(n, { titulo = true } = {}) {
   const { t, d } = ACORDES[n], z = E.zurdo, mx = Math.max(...t), base = mx > 4 ? Math.min(...t.filter(x => x > 0)) : 1;
@@ -12,7 +12,7 @@ export function dibAcorde(n, { titulo = true } = {}) {
     if (q.length > 1 && q.every(i => t[i] === t[q[0]])) s += `<line x1="${X(q[0])}" x2="${X(q.at(-1))}" y1="${Y(t[q[0]])}" y2="${Y(t[q[0]])}" class="barra"/>`;
   }
   t.forEach((f, i) => { s += f < 0 ? `<text x="${X(i)}" y="27" class="mini">×</text>` : f === 0 ? `<circle cx="${X(i)}" cy="23" r="4.5" class="aire"/>` : `<circle cx="${X(i)}" cy="${Y(f)}" r="8.6" class="ded"/><text x="${X(i)}" y="${Y(f) + 4}" class="num">${d[i]}</text>`; });
-  return `<figure class="acorde">${titulo ? `<figcaption>${n}</figcaption>` : ''}<svg viewBox="0 0 133 128" role="img" aria-label="Diagrama de ${n}">${s}</svg></figure>`;
+  return `<figure class="acorde">${titulo ? `<figcaption>${ver(n)}</figcaption>` : ''}<svg viewBox="0 0 133 128" role="img" aria-label="Diagrama de ${ver(n)}">${s}</svg></figure>`;
 }
 export function dibNeck({ dots = [], esc, raiz, de = 0, a = 12, activo = false, tonos = null }) {
   const W = 62, H = 27, z = E.zurdo, ini = Math.max(de, 1), nc = a - ini + 1, izq = de === 0 ? 44 : 14, w = izq + nc * W + 12, alto = 6 * H + 26, fx = x => (z ? w - x : x);
@@ -25,7 +25,7 @@ export function dibNeck({ dots = [], esc, raiz, de = 0, a = 12, activo = false, 
   }
   s += `<line x1="${fx(izq)}" x2="${fx(izq)}" y1="2" y2="${6 * H + 10}" class="${de === 0 ? 'hueso' : 'metal'}"/>`;
   for (let c = 1; c <= 6; c++) s += `<line x1="${fx(de === 0 ? 34 : izq)}" x2="${fx(izq + nc * W + 6)}" y1="${cy(c)}" y2="${cy(c)}" class="cue" stroke-width="${0.9 + c * 0.35}"/>`;
-  if (esc) for (let c = 6; c >= 1; c--) for (let f = de; f <= a; f++) { const p = pc(midiDe(c, f)), k = ESCALAS[esc].i.indexOf(pc(p - raiz)); if (k >= 0) dots = [...dots, [c, f, NOTAS[p], k === 0]]; }
+  const nom = esc && deletrea(raiz, esc); if (esc) for (let c = 6; c >= 1; c--) for (let f = de; f <= a; f++) { const p = pc(midiDe(c, f)), k = ESCALAS[esc].i.indexOf(pc(p - raiz)); if (k >= 0) dots = [...dots, [c, f, nom[k], k === 0]]; }
   for (const [c, f, tx, r] of dots) s += `<g class="p ${r ? 'raiz' : ''} ${tonos?.includes(pc(midiDe(c, f))) ? 'tono' : ''}"><circle cx="${cx(f)}" cy="${cy(c)}" r="12.4"/><text x="${cx(f)}" y="${cy(c) + 4}" class="${tx.length > 3 ? 'ch' : ''}">${tx}</text></g>`;
   if (activo) for (let c = 1; c <= 6; c++) for (let f = de; f <= a; f++) s += `<rect data-c="${c}" data-f="${f}" x="${cx(f) - (f ? W / 2 : 20)}" y="${cy(c) - H / 2}" width="${f ? W : 36}" height="${H}" class="toca" tabindex="0" role="button" aria-label="Cuerda ${c}, traste ${f}"/>`;
   return `<div class="scroll"><svg class="neck" viewBox="0 0 ${w} ${alto}" style="width:100%;max-width:${w * 1.9}px;min-width:${Math.min(w, 330 + Math.max(0, nc - 5) * 44)}px" role="img" aria-label="Diapasón, de la 1.ª cuerda arriba a la 6.ª abajo">${s}</svg></div>`;
@@ -64,3 +64,6 @@ export const IC = {
 IC.puas = '<svg viewBox="0 0 40 44" class="ic pu" aria-hidden="true"><path d="M20 43C13 43 1 20 1 11 1 4 10 1 20 1s19 3 19 10c0 9-12 32-19 32Z" class="f"/></svg>';
 IC.flecha = trazo('<path d="M12 5v14M6 13l6 6 6-6"/>'); IC.libro = trazo('<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>'); IC.duda = trazo('<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.200-1.500 2.300M12 18.500v.1"/>');
 export const estrellas = n => `<span class="est" aria-label="${n} de 3 estrellas">${[1,2,3].map(k => `<i class="${k <= n ? 'si' : ''}">${IC.estrella}</i>`).join('')}</span>`;
+
+// Cuenta desde la raíz: una casilla por nota, con las que forman el acorde resaltadas.
+export const dibCuenta = ({ n, on, nueva }) => `<ol class="conteo">${n.split(' ').map((x, i) => `<li class="${on.includes(i + 1) ? 'on' : ''} ${nueva === i + 1 ? 'nueva' : ''}"><b>${i + 1}</b><span>${x}</span></li>`).join('')}</ol>`;

@@ -6,6 +6,7 @@ const tab = (h, bpm, s, tip, x = {}) => ({ t:'tab', h, bpm, s, tip, ...x });
 const ritmo = (h, bpm, pat, ch, tip, x = {}) => ({ t:'ritmo', h, bpm, pat, ch, tip, ...x });
 const cambio = (a, b, meta) => ({ t:'cambio', a, b, meta });
 const chk = (h, l) => ({ t:'check', h, l });
+const N = s => ({ ...s, nuevo:1 }); // paso agregado después: no corre la numeración de los demás, de la que depende tu progreso
 const rep = (s, n) => Array(n).fill(s).join(' ');
 
 const shA = '5:0+4:2 5:0+4:2 5:0+4:4 5:0+4:4 5:0+4:2 5:0+4:2 5:0+4:4 5:0+4:4';
@@ -43,12 +44,12 @@ export const NIVELES = [
     q('¿Qué hace el control de ganancia?', ['Satura la señal','Sube solo los graves','Afina la guitarra'], 'Con poca ganancia el sonido es limpio; con mucha, distorsiona.'),
     q('¿Cuándo debe estar el volumen en cero?', ['Al conectar y desconectar el cable','Solo al afinar','Nunca'], 'Así evitas el golpe eléctrico en el parlante y en tus oídos.')] },
   { id:'cuidado', n:'Cuida tu guitarra', s:[
-    i('Cinco minutos que alargan su vida', ['Limpia cuerdas y diapasón con un paño seco después de tocar. Guárdala lejos del sol directo, la humedad y el calor del carro.', 'Cambia las cuerdas cuando se vean opacas, se sientan ásperas o ya no afinen bien. Hazlo de una en una para no soltar toda la tensión del mástil.', 'El calibre es el grosor. Un juego que empieza en .009 es blando y cómodo para bends; uno en .010 tiene un poco más de cuerpo.']),
-    i('¿Necesita ajuste?', ['Toca el armónico del traste 12 y luego pisa esa misma nota. Si no coinciden, hay que corregir la octavación en el puente.', 'Si las cuerdas zumban o quedan muy altas, un técnico puede ajustar altura y curvatura. En una guitarra nueva, ese ajuste suele valer la pena.']),
+    i('Cinco minutos que alargan su vida', ['Limpia cuerdas y diapasón con un paño seco después de tocar. Guárdala lejos del sol directo, la humedad y el calor del carro.', 'Cambia las cuerdas cuando se vean opacas, se sientan ásperas o ya no afinen bien. Hazlo de una en una para no soltar toda la tensión del mástil.', 'El calibre es el grosor. Un juego que empieza en .009 es blando y fácil de estirar; uno en .010 tiene un poco más de cuerpo.']),
+    i('¿Necesita ajuste?', ['Roza una cuerda justo encima del metal del traste 12, sin pisarla, y púlsala: ese sonido de campana es un armónico. Ahora pisa el traste 12 y compara. Si no dan la misma nota, hay que corregir la octavación en el puente.', 'Si las cuerdas zumban o quedan muy altas, un técnico puede ajustar la altura de las cuerdas y la curvatura del mástil. En una guitarra nueva, ese ajuste suele valer la pena.']),
     q('¿Cuál es una señal de que toca cambiar cuerdas?', ['Se ven opacas y no sostienen la afinación','Llevan una semana puestas','Suenan brillantes'], 'El óxido y el sudor las apagan y las vuelven inestables.'),
     q('La octavación se revisa comparando…', ['El armónico y la nota pisada del traste 12','La 1.ª y la 6.ª cuerda al aire','Dos guitarras distintas'], 'Deben dar exactamente la misma nota.')] },
   { id:'tablatura', n:'Leer tablatura', s:[
-    i('Un mapa de dónde poner los dedos', ['Seis líneas, seis cuerdas. La línea de abajo es la 6.ª cuerda, la más gruesa.', 'El número es el traste que pisas. El 0 es la cuerda al aire. Se lee de izquierda a derecha y los números apilados suenan a la vez.'], { tab:'6:0*2 6:3*2 5:0*2 5:2*2' }),
+    i('Un mapa de dónde poner los dedos', ['Seis líneas, seis cuerdas. La línea de abajo es la 6.ª cuerda, la más gruesa.', 'El número es el traste que pisas. El 0 es la cuerda al aire. Se lee de izquierda a derecha y los números apilados suenan a la vez.', 'Abajo verás el tempo en bpm, pulsos por minuto: a 60 suena un pulso por segundo. Más bajo es más lento.'], { tab:'6:0*2 6:3*2 5:0*2 5:2*2' }),
     tab('Tócalo leyendo', 70, '6:0*2 6:3*2 5:0*2 5:2*2 4:0*2 4:2*2 5:2*2 5:0*2', 'Usa el dedo anular en el traste 3 y el medio en el 2.'),
     q('En una tablatura, la línea de abajo es…', ['La 6.ª cuerda, la más gruesa','La 1.ª cuerda, la más fina','El ritmo'], 'Está «al revés» de lo que esperas: piensa en mirar tu guitarra desde arriba.'),
     q('Dos números en la misma vertical indican…', ['Que suenan al mismo tiempo','Que eliges uno','Que se repiten'], 'Lo apilado suena junto: así se escriben los acordes.')] },
@@ -58,7 +59,7 @@ export const NIVELES = [
     chk('Mientras la tocas', ['El meñique no se esconde debajo del mástil','La púa alterna de verdad: abajo y arriba','Cada nota suena hasta que empieza la siguiente']),
     q('Si una nota suena sucia a 90 bpm, lo mejor es…', ['Bajar el tempo hasta que salga limpia','Subir el volumen','Repetir a 90 hasta que salga'], 'La velocidad es consecuencia de la precisión. Practicar errores los fija.')] },
   { id:'figuras', n:'Leer el ritmo', s:[
-    i('Cuánto dura cada nota', ['En un compás de 4/4 la redonda dura 4 pulsos, la blanca 2, la negra 1 y la corchea medio. Un puntillo suma la mitad de su valor: blanca con puntillo, 3 pulsos.', 'Los silencios duran lo mismo que su figura. Se cuentan igual que las notas.'], { figuras:1 }),
+    i('Cuánto dura cada nota', ['El pulso es el golpe regular que marcas con el pie. Los pulsos se agrupan en compases: 4/4 significa cuatro por compás.', 'Ahí la redonda dura 4 pulsos, la blanca 2, la negra 1 y la corchea medio. Un puntillo suma la mitad de su valor: blanca con puntillo, 3 pulsos.', 'Los silencios duran lo mismo que su figura. Se cuentan igual que las notas.'], { figuras:1 }),
     tab('Mismo tono, distinta duración', 76, '3:0*8 3:0*4 3:0*4 3:0*2 3:0*2 3:0*2 3:0*2 3:0 3:0 3:0 3:0 3:0*2 -*2 3:0*6 3:0*2 3:0*8', 'Cuenta en voz alta «1 y 2 y 3 y 4 y». Los guiones son silencios: apaga la cuerda.'),
     q('¿Cuántos pulsos dura una blanca con puntillo?', ['3','2','4'], 'Dos pulsos más la mitad: uno.'),
     q('¿Qué haces durante un silencio?', ['Sigo contando y apago la cuerda','Dejo sonar la nota','Paro de contar'], 'El silencio es parte del ritmo.')] },
@@ -68,22 +69,30 @@ export const NIVELES = [
     chk('Sin ruido', ['Abajo en los números, arriba en las «y»','La cuerda anterior calla al pasar a la siguiente','La púa se aleja muy poco de la cuerda']),
     q('En corcheas alternadas, ¿qué golpe cae en el pulso?', ['Abajo','Arriba','Cualquiera'], 'Así el movimiento de la mano marca el tiempo por ti.')] },
   { id:'oda', n:'Tu primera melodía: Oda a la alegría', s:[
-    i('Solo dos cuerdas', ['La melodía de Beethoven cabe en la 1.ª y la 2.ª cuerda, entre los trastes 0 y 3.', 'Apréndela por mitades. Son casi iguales: solo cambia el final.'], { neck:{ dots:[[1,0,'Mi'],[1,1,'Fa'],[1,3,'Sol'],[2,1,'Do'],[2,3,'Re']], de:0, a:4 } }),
+    i('Solo dos cuerdas', ['La melodía de Beethoven cabe en la 1.ª y la 2.ª cuerda, entre los trastes 0 y 3. Cada traste sube un semitono, la distancia más corta de la guitarra.', 'Apréndela por mitades. Son casi iguales: solo cambia el final.'], { neck:{ dots:[[1,0,'Mi'],[1,1,'Fa'],[1,3,'Sol'],[2,1,'Do'],[2,3,'Re']], de:0, a:4 } }),
     tab('Oda a la alegría', 84, TABS.oda, 'Primero escúchala, después toca encima a un tempo menor.'),
     q('¿Qué nota es la 1.ª cuerda en el traste 1?', ['Fa','Mi','Sol'], 'Mi al aire más un semitono es Fa.')] },
 ]},
 { n:'Acordes abiertos', d:'Acordes, arpegios, vals y 6/8', l:[
   { id:'em', n:'Mi menor y Mi mayor', s:[
-    i('Cómo se lee un diagrama', ['Imagina el mástil de pie frente a ti: las líneas verticales son las cuerdas y las horizontales los trastes. El número dentro del punto es el dedo.', 'Un ○ arriba significa cuerda al aire; una × significa que esa cuerda no suena.'], { acorde:'Em' }),
+    i('Cómo se lee un diagrama', ['Imagina el mástil de pie frente a ti: las líneas verticales son las cuerdas y las horizontales los trastes. El número dentro del punto es el dedo.', 'Un ○ arriba significa cuerda al aire; una × significa que esa cuerda no suena.', 'La letra es la nota: E es Mi. Una «m» pequeña significa menor; si no hay nada, el acorde es mayor.'], { acorde:'Em' }),
     ac('Em', 'Toca cuerda por cuerda. Si alguna suena apagada, arquea más el dedo de al lado.'),
     ac('E', 'Es Mi menor más el índice en la 3.ª cuerda. Un solo dedo cambia el ánimo del acorde.'),
     cambio('Em','E',20),
-    q('¿Qué diferencia a Mi mayor de Mi menor?', ['Una sola nota: la tercera','La nota más grave','El número de cuerdas'], 'La tercera mayor (Sol♯) suena abierta; la menor (Sol) suena melancólica.')] },
+    q('¿Qué diferencia a Mi mayor de Mi menor?', ['Una sola nota: la tercera','La nota más grave','El número de cuerdas'], 'Contando desde Mi (Mi, Fa, Sol), la nota 3 es Sol. Con Sol♯, un traste más arriba, el acorde es mayor. En «Contar notas» lo ves con calma.')] },
   { id:'am', n:'La menor y La mayor', s:[
     i('La misma forma, una cuerda más abajo', ['La menor usa la forma de Mi mayor movida una cuerda hacia las finas. Aprovecha eso: mueve la mano en bloque.', 'La 6.ª cuerda no se toca. Puedes apagarla rozándola con la punta del pulgar.'], { acorde:'Am' }),
-    ac('Am'), ac('A', 'Tres dedos en el mismo traste: apriétalos en diagonal o usa solo el índice como mini cejilla.'),
+    ac('Am'), ac('A', 'Tres dedos en el mismo traste: apriétalos en diagonal o usa solo el índice acostado sobre las tres cuerdas.'),
     cambio('Am','E',25),
-    q('En La mayor, ¿qué cuerda se evita?', ['La 6.ª','La 5.ª','La 1.ª'], 'La raíz es la 5.ª al aire. La 6.ª enturbia el bajo.')] },
+    q('En La mayor, ¿qué cuerda se evita?', ['La 6.ª','La 5.ª','La 1.ª'], 'La raíz, la nota que da nombre al acorde, es la 5.ª al aire. La 6.ª enturbia el bajo.')] },
+  { id:'numeros', n:'Contar notas: de qué está hecho un acorde', s:[
+    i('Un traste, un semitono', ['Cada traste sube un semitono; dos trastes son un tono. Entre las notas con nombre casi siempre hay un tono. Las excepciones son Mi–Fa y Si–Do, que están pegadas.', 'En los huecos viven las alteraciones: el sostenido (♯) es un traste más arriba y el bemol (♭) uno más abajo. Do♯ y Re♭ son el mismo traste con dos nombres.'], { neck:{ dots:[[2,0,'Si'],[2,1,'Do'],[2,3,'Re'],[2,5,'Mi'],[2,6,'Fa'],[2,8,'Sol']], de:0, a:8 } }),
+    i('Cuenta desde la raíz', ['La nota que da nombre al acorde es la raíz: el número 1. Desde ahí cuentas, y cada nota se llama según su número: segunda, tercera, cuarta, quinta…', 'Un acorde básico usa 1, 3 y 5. En Do son Do, Mi y Sol. La nota 8 es otra vez Do, más aguda: eso es una octava.'], { cuenta:{ n:'Do Re Mi Fa Sol La Si Do', on:[1,3,5] } }),
+    { t:'compara', h:'La tercera decide el ánimo', p:'La raíz y la quinta son iguales en los dos. Cambia la tercera: a 4 trastes de la raíz es mayor; a 3, menor.', l:[['E','1Mi 3Sol♯+ 5Si','Mayor: abierto y firme.'],['Em','1Mi 3Sol+ 5Si','Menor: más melancólico.']] },
+    { t:'oido', modo:'acordes', solo:['Mayor','Menor'], n:5 },
+    q('Contando desde Sol, ¿qué nota es la tercera?', ['Si','La','Re'], 'Sol 1, La 2, Si 3.'),
+    q('¿Qué nota de un acorde decide si es mayor o menor?', ['La tercera','La raíz','La quinta'], 'A 4 trastes de la raíz es mayor; a 3, menor.'),
+    q('¿Qué hace un sostenido (♯)?', ['Sube la nota un traste','Baja la nota un traste','La toca más fuerte'], 'El bemol (♭) hace lo contrario.')] },
   { id:'d', n:'Re mayor y Re menor', s:[
     i('Un acorde pequeño y brillante', ['Re usa solo cuatro cuerdas, desde la 4.ª. En una Telecaster corta muy bien sobre una banda.'], { acorde:'D' }),
     ac('D', 'Los dedos forman un triángulo. Apunta el rasgueo a la 4.ª cuerda.'), ac('Dm'),
@@ -95,10 +104,18 @@ export const NIVELES = [
     cambio('G','C',20),
     q('¿Qué dedo conviene colocar primero en Do?', ['El anular, en el bajo','El meñique','Da igual, pero siempre todos lentos'], 'El bajo suena primero en el rasgueo; así ganas unas milésimas.')] },
   { id:'color', n:'Acordes que respiran: sus y add9', s:[
-    i('Mueve un dedo, cambia el ánimo', ['En un acorde suspendido la tercera se reemplaza por la segunda o la cuarta. Queda en el aire, pidiendo volver al acorde normal.', 'Cadd9 agrega la novena a Do. Se conecta muy fácil con Sol porque comparten dedos.'], { acordes:['Dsus2','Dsus4','Asus2','Cadd9'] }),
-    ac('Dsus4', 'Desde Re, agrega el meñique en el traste 3 de la 1.ª cuerda.'), ac('Cadd9'),
+    i('Suspender es cambiar una nota', ['Un acorde mayor tiene raíz, tercera y quinta. En un suspendido, la tercera se va y otra nota ocupa su lugar: la segunda (sus2) o la cuarta (sus4).', 'Como la tercera decide entre mayor y menor, sin ella el acorde queda en el aire, pidiendo volver al normal. En Re solo se mueve la 1.ª cuerda: compáralos.'], { acordes:['D','Dsus2','Dsus4'] }),
+    ac('Dsus4', 'Desde Re, agrega el meñique en el traste 3 de la 1.ª cuerda.'),
+    N(i('Agregar es sumar una nota', ['«Add» significa agregar. En Cadd9 no se va nadie: Do, Mi y Sol se quedan y llega la novena.', 'La novena es la nota 9 contando desde Do. Después del 8 vuelves a empezar, así que el 9 es Re, igual que el 2, pero una octava más arriba.'], { cuenta:{ n:'Do Re Mi Fa Sol La Si Do Re', on:[1,3,5], nueva:9 } })),
+    N({ t:'compara', h:'El mismo Re, dos efectos', p:'Fíjate en Mi, la tercera: en uno desaparece y en el otro se queda. Escúchalos seguidos.', l:[['C','1Do 3Mi 5Sol','Completo y estable.'],['Csus2','1Do 2Re+ 3Mi- 5Sol','Re ocupa el lugar de Mi. Queda en el aire.'],['Cadd9','1Do 3Mi 5Sol 9Re+','Re se suma y Mi sigue. Es mayor, más abierto.']] }),
+    ac('Cadd9', 'Viene de Do: en la 2.ª cuerda pasas del traste 1 (Do) al 3 (Re). El Mi sigue en la 4.ª cuerda y en la 1.ª al aire.'),
+    N({ t:'oido', modo:'colores', n:5 }),
+    N(i('Sol y Cadd9: dos dedos que no se mueven', ['Con estas formas, el anular y el meñique se quedan en el traste 3 de las cuerdas 2 y 1. El medio y el índice pasan juntos a la cuerda de al lado.', 'Por eso esta pareja se oye en tantas canciones acústicas: el cambio es corto y las dos notas agudas siguen sonando.'], { acordes:['G·ancla','Cadd9·ancla'] })),
+    N(cambio('G·ancla','Cadd9·ancla',30)),
     ritmo('Re que se mueve', 84, 'D-DU-UDU', ['D','Dsus4','D','Dsus2'], 'No levantes los dedos que no cambian.'),
-    q('¿Qué nota falta en un acorde suspendido?', ['La tercera','La raíz','La quinta'], 'Por eso no suena ni mayor ni menor.')] },
+    q('¿Qué nota falta en un acorde suspendido?', ['La tercera','La raíz','La quinta'], 'Por eso no suena ni mayor ni menor.'),
+    N(q('¿Cuál de estos acordes conserva la tercera?', ['Cadd9','Csus2','Csus4'], '«Add» agrega sin quitar nada. «Sus» reemplaza la tercera.')),
+    N(q('¿Qué nota es la novena de Do?', ['Re','Si','Mi'], 'Do 1, Re 2, Mi 3… Do 8, Re 9: la segunda, una octava más arriba.'))] },
   { id:'cambios', n:'Cambiar sin parar', s:[
     i('Dedos ancla', ['Un dedo ancla no se mueve, o apenas se desliza, entre dos acordes. De Do a La menor el índice y el medio se quedan quietos: solo viaja el anular.', 'Mira cuánto te mueves. El dedo que menos se levanta es el que más rápido llega.'], { acordes:['C','Am'] }),
     cambio('C','Am',35), cambio('Em','G',30),
@@ -109,7 +126,8 @@ export const NIVELES = [
     tab('Balada en arpegios', 80, '5:0 4:2 3:2 2:1 1:0 2:1 3:2 4:2 5:3 4:2 3:0 2:1 1:0 2:1 3:0 4:2 6:3 4:0 3:0 2:0 1:3 2:0 3:0 4:0 6:0 4:2 3:0 2:0 1:0 2:0 3:0 4:2', 'Pastilla del mástil o posición media, sonido limpio.'),
     q('Al arpegiar un acorde, los dedos de la izquierda…', ['Se quedan puestos todo el compás','Se levantan después de cada nota','Solo pisan la cuerda que suena'], 'Si los levantas, se corta la resonancia.')] },
   { id:'progresion', n:'Cuatro acordes, muchas canciones', s:[
-    i('Sol, Re, Mi menor, Do', ['Esta vuelta aparece en cientos de canciones de pop y rock. En números es I – V – vi – IV.', 'Un rasgueo por tiempo, cuatro por compás. Si no llegas al cambio, suelta el último rasgueo y llega puntual al siguiente.'], { acordes:['G','D','Em','C'] }),
+    i('Sol, Re, Mi menor, Do', ['Esta vuelta aparece en cientos de canciones de pop y rock. Un rasgueo por tiempo, cuatro por compás. Si no llegas al cambio, suelta el último rasgueo y llega puntual al siguiente.'], { acordes:['G','D','Em','C'] }),
+    N(i('Los acordes también tienen número', ['La tonalidad es la nota que se siente como casa. En Sol, numeras desde Sol: el acorde de Sol es el 1, el de Do el 4 y el de Re el 5.', 'Se escriben en romanos: en mayúscula si son mayores (I, IV, V) y en minúscula si son menores (vi). Esta vuelta es I – V – vi – IV, y funciona igual en cualquier tonalidad.'], { cuenta:{ n:'Sol La Si Do Re Mi Fa♯ Sol', on:[1,4,5,6] } })),
     ritmo('Tócala entera', 70, 'D-D-D-D-', ['G','D','Em','C'], 'Mejor perder un rasgueo que perder el tiempo.'),
     q('Si no alcanzas a cambiar de acorde, ¿qué haces?', ['Mantengo el pulso y entro en el siguiente','Paro y empiezo de nuevo','Bajo el tempo a mitad del compás'], 'El oyente perdona una nota, pero no un pulso roto.'),
     q('¿Qué acorde es el vi en la tonalidad de Sol?', ['Mi menor','Do','Re'], 'Sol 1, La 2, Si 3, Do 4, Re 5, Mi 6.')] },
@@ -121,9 +139,9 @@ export const NIVELES = [
     q('Un vals está en…', ['3/4','4/4','7/8'], 'Un pulso fuerte y dos suaves.')] },
   { id:'capo', n:'Cejilla mecánica y transportar', s:[
     i('Las mismas formas, otra tonalidad', ['El capo sube todo un semitono por traste. Con capo en el 2, la forma de Sol suena como La.', 'Sirve para acomodar una canción a tu voz sin aprender acordes nuevos. Ponlo pegado al traste metálico y revisa la afinación después.', 'Sin capo, transportas moviendo cada acorde la misma distancia: G – C – D sube dos semitonos y queda A – D – E.']),
-    { t:'oido', modo:'acordes', n:5 },
+    { t:'oido', modo:'acordes', solo:['Mayor','Menor'], n:5 },
     q('Con capo en el traste 2, la forma de Do suena…', ['Re','Do','Si'], 'Do más dos semitonos es Re.'),
-    q('G – C – D transportado un tono arriba es…', ['A – D – E','A – C – E','F – B♭ – C'], 'Todos los acordes se mueven lo mismo.')] },
+    q('G – C – D transportado un tono arriba es…', ['A – D – E','A – C – E','F – B♭ – C'], 'Un tono son dos trastes, y todos los acordes se mueven lo mismo.')] },
 ]},
 { n:'Ritmo y groove', d:'Tiempo firme, dedos, power chords y tu primer blues', l:[
   { id:'pulso', n:'Tocar con el tiempo', s:[
@@ -142,7 +160,7 @@ export const NIVELES = [
     { t:'eco', n:3, largo:3 },
     q('¿Dónde corta la guitarra en ese patrón de reggae?', ['En 2 y 4','En 1 y 3','En todas las corcheas'], 'El vacío en el 1 es parte del estilo.')] },
   { id:'power', n:'Power chords', s:[
-    i('Dos notas y mucho cuerpo', ['Un power chord tiene raíz y quinta, sin tercera: no es mayor ni menor. Por eso aguanta la distorsión sin enredarse.', 'Es una forma móvil. El índice marca la raíz, el anular y el meñique van dos trastes más arriba.'], { acordes:['E5','G5','D5'] }),
+    i('Dos notas y mucho cuerpo', ['Un power chord tiene raíz y quinta (notas 1 y 5), sin tercera: no es mayor ni menor. Por eso aguanta la distorsión sin enredarse, y por eso se escribe con un 5.', 'Es una forma móvil. El índice marca la raíz, el anular y el meñique van dos trastes más arriba.'], { acordes:['E5','G5','D5'] }),
     ac('G5', 'Apaga las cuerdas finas apoyando el índice estirado encima.'), 
     tab('Riff de power chords', 100, '6:0+5:2*2 6:0+5:2 6:3+5:5*2 6:0+5:2 5:5+4:7*2 6:0+5:2*2 6:0+5:2 6:3+5:5*2 5:5+4:7 5:3+4:5*2', 'Prueba la posición del puente con un poco de saturación.'),
     q('¿Por qué un power chord no es mayor ni menor?', ['No tiene tercera','Le falta la raíz','Solo usa cuerdas al aire'], 'La tercera es la nota que decide entre mayor y menor.'),
@@ -158,11 +176,12 @@ export const NIVELES = [
     q('¿Qué dedo toca normalmente la 1.ª cuerda?', ['El anular','El pulgar','El índice'], 'i en la 3.ª, m en la 2.ª, a en la 1.ª.')] },
   { id:'blues', n:'Blues de 12 compases', s:[
     i('Tres acordes y una forma', ['Cuatro compases de La7, dos de Re7, dos de La7, uno de Mi7, uno de Re7, uno de La7 y uno de Mi7 para volver a empezar.', 'Los acordes de séptima añaden tensión: siempre parecen querer ir a otro lugar.'], { acordes:['A7','D7','E7'] }),
+    N({ t:'compara', h:'¿Qué agrega la séptima?', p:'Al 1, 3 y 5 se les suma la nota 7. Hay dos: la menor, a 10 trastes de la raíz, y la mayor, a 11. Un solo traste cambia todo.', l:[['A','1La 3Do♯ 5Mi','En reposo.'],['A7','1La 3Do♯ 5Mi 7Sol+','Séptima menor: tensión de blues.'],['Amaj7','1La 3Do♯ 5Mi 7Sol♯+','Séptima mayor: suave, de balada o jazz.']] }),
     ac('A7'), ac('D7'), ac('E7'),
     ritmo('La vuelta completa', 92, 'D-D-D-D-', ['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7'], 'Cuenta los compases en voz alta hasta sentirlos.'),
-    q('¿Qué acorde suena en el compás 9 de un blues en La?', ['Mi7','Re7','La7'], 'Compás 9: el V. Compás 10: el IV. Y de vuelta a casa.')] },
+    q('¿Qué acorde suena en el compás 9 de un blues en La?', ['Mi7','Re7','La7'], 'En La, Mi es el quinto acorde (V) y Re el cuarto (IV). Compás 9, el V; compás 10, el IV, y de vuelta a casa.')] },
   { id:'shuffle', n:'Shuffle de blues', s:[
-    i('Corcheas con balanceo', ['En el shuffle la primera corchea es larga y la segunda corta: «taaa-ta taaa-ta». Divide cada pulso en tres y toca la primera y la tercera parte.', 'La forma alterna quinta y sexta sobre un bajo fijo. El índice queda en el traste 2 y el anular pisa el 4.'], { tab:'5:0+4:2 5:0+4:2 5:0+4:4 5:0+4:4' }),
+    i('Corcheas con balanceo', ['En el shuffle la primera corchea es larga y la segunda corta: «taaa-ta taaa-ta». Divide cada pulso en tres y toca la primera y la tercera parte.', 'La forma alterna la quinta y la sexta (notas 5 y 6) sobre un bajo fijo. El índice queda en el traste 2 y el anular pisa el 4.'], { tab:'5:0+4:2 5:0+4:2 5:0+4:4 5:0+4:4' }),
     tab('Shuffle en La, 12 compases', 96, TABS.shuffle, 'Selector al puente o al medio, volumen en 7, púa siempre hacia abajo.', { swing:1 }),
     q('En un shuffle, la segunda corchea de cada pulso es…', ['Más corta','Más larga','Igual que la primera'], 'Proporción de tresillo: dos partes la primera y una la segunda.')] },
   { id:'dobles', n:'Dobles cuerdas de rock and roll', s:[
@@ -182,7 +201,7 @@ export const NIVELES = [
     q('¿Qué nota es la 5.ª cuerda, traste 3?', ['Do','Re','Si'], 'La 0, Si 2, Do 3.'),
     q('¿Entre qué notas hay solo un semitono?', ['Mi–Fa y Si–Do','Do–Re y Sol–La','Fa–Sol y La–Si'], 'Son los dos «vecinos» de la escala mayor de Do.')] },
   { id:'cejilla', n:'La cejilla sin sufrir', s:[
-    i('Técnica antes que fuerza', ['Gira un poco el índice hacia su lado externo, que es más duro. Acércalo al traste metálico y tira del brazo hacia atrás en vez de pellizcar con el pulgar.', 'Empieza por Fa con séptima mayor y ve sumando cuerdas. Cinco intentos cortos al día valen más que veinte seguidos.'], { acordes:['Fmaj7','F'] }),
+    i('Técnica antes que fuerza', ['Una cejilla es el índice acostado pisando varias cuerdas a la vez.', 'Gira un poco el índice hacia su lado externo, que es más duro. Acércalo al traste metálico y tira del brazo hacia atrás en vez de pellizcar con el pulgar.', 'Empieza por Fa con séptima mayor y ve sumando cuerdas. Cinco intentos cortos al día valen más que veinte seguidos.'], { acordes:['Fmaj7','F'] }),
     ac('Fmaj7'), ac('F', 'Comprueba solo la 6.ª, la 2.ª y la 1.ª: son las que sostiene el índice.'),
     chk('Cejilla sana', ['El pulgar no aprieta en exceso','Descanso la mano entre intentos','La muñeca no queda doblada en ángulo cerrado']),
     cambio('C','Fmaj7',30),
@@ -193,16 +212,16 @@ export const NIVELES = [
     ritmo('Con cejillas y abiertos', 72, 'D-DU-UDU', ['Bm','G','D','A'], 'Afloja la mano en los acordes abiertos: son tu descanso.'),
     q('Forma de Mi mayor con cejilla en el traste 3:', ['Sol mayor','La mayor','Fa mayor'], '6.ª cuerda, traste 3: Sol.')] },
   { id:'septimas', n:'Séptimas móviles', s:[
-    i('Con cejilla y con carácter', ['Quita un dedo a la cejilla de Mi mayor y tienes una séptima dominante. Quita el mismo dedo a la de Mi menor y tienes una menor séptima.', 'Igual que antes: la raíz en la 6.ª o la 5.ª cuerda les da el nombre.'], { acordes:['F7','Gm7','Bm7'] }),
+    i('Con cejilla y con carácter', ['Quita un dedo a la cejilla de Mi mayor y tienes una séptima dominante (F7): acorde mayor con séptima menor, la del blues. Quita el mismo dedo a la de Mi menor y tienes una menor séptima (Gm7): acorde menor con esa misma séptima, más suave.', 'Igual que antes: la raíz en la 6.ª o la 5.ª cuerda les da el nombre.'], { acordes:['F7','Gm7','Bm7'] }),
     ac('F7'), ac('Bm7'), ritmo('Soul menor', 80, 'D-DU-UD-', ['Bm7','Bm7','Gm7','F♯m'], 'Afloja la mano entre golpes.'),
     q('F7 movido dos trastes arriba es…', ['G7','A7','F9'], 'Fa más dos semitonos: Sol.')] },
   { id:'penta', n:'Pentatónica menor', s:[
-    i('Cinco notas para empezar a solear', ['La pentatónica menor quita las notas conflictivas de la escala menor. Casi todo suena bien, y por eso es la puerta a la improvisación.', 'En La menor empieza en el traste 5. Las notas en rojo son la raíz: empieza y termina ahí.'], { neck:{ esc:'pentam', raiz:9, de:5, a:8 } }),
+    i('Cinco notas para empezar a solear', ['La pentatónica menor es la escala menor sin la segunda ni la sexta, las dos notas más conflictivas. Casi todo suena bien, y por eso es la puerta a la improvisación.', 'En La menor empieza en el traste 5. Las notas en rojo son la raíz: empieza y termina ahí.'], { neck:{ esc:'pentam', raiz:9, de:5, a:8 } }),
     tab('Sube y baja', 76, TABS.penta, 'Índice en el traste 5, anular en el 7 y meñique en el 8. Púa alternada.'),
     { t:'jam', id:'rock' },
     q('¿Cuántas notas distintas tiene?', ['5','7','6'], 'Penta: cinco. Raíz, tercera menor, cuarta, quinta y séptima menor.')] },
   { id:'mezcla', n:'Blues: mayor, menor y la nota azul', s:[
-    i('Tres sabores sobre los mismos acordes', ['La escala de blues es la pentatónica menor más una nota de paso: la quinta disminuida. Pásala rápido, no te quedes en ella.', 'La pentatónica mayor suena más dulce y soleada. En un blues mayor puedes alternar las dos: menor para tensar, mayor para sonreír.'], { neck:{ esc:'blues', raiz:9, de:5, a:8 } }),
+    i('Tres sabores sobre los mismos acordes', ['La escala de blues es la pentatónica menor más una nota de paso: la quinta disminuida, un traste debajo de la quinta. Pásala rápido, no te quedes en ella.', 'La pentatónica mayor suena más dulce y soleada. En un blues mayor puedes alternar las dos: menor para tensar, mayor para sonreír.'], { neck:{ esc:'blues', raiz:9, de:5, a:8 } }),
     tab('Escala de blues en La', 84, '6:5 6:8 5:5 5:6 5:7 4:5 4:7 3:5 3:7 3:8 2:5 2:8 1:5 1:8*3', 'La nota azul está en la 5.ª cuerda, traste 6, y en la 3.ª, traste 8.'),
     tab('Pentatónica mayor de La', 84, '6:5 5:2 5:4 4:2 4:4 3:2 3:4 2:2 2:5 1:2 1:5*2 1:2 2:5 2:2 3:2', 'Compárala con la anterior: misma raíz, otro ánimo.'),
     { t:'jam', id:'blues' },
@@ -227,8 +246,9 @@ export const NIVELES = [
 ]},
 { n:'Entender la música', d:'Partitura, tonalidades, CAGED, funk y ritmos latinos', l:[
   { id:'mayor', n:'Escala mayor e intervalos', s:[
-    i('Tono, tono, semitono…', ['La escala mayor sigue siempre la misma receta: T T S T T T S. En la guitarra, dos trastes o uno.', 'Los números importan más que los nombres: 1, 2, 3, 4, 5, 6, 7. Con ellos entiendes cualquier tonalidad.'], { neck:{ esc:'mayor', raiz:0, de:2, a:5 } }),
+    i('Tono, tono, semitono…', ['La escala mayor sigue siempre la misma receta: T T S T T T S. T es un tono (dos trastes) y S un semitono (uno).', 'Los números importan más que los nombres: 1, 2, 3, 4, 5, 6, 7. Con ellos entiendes cualquier tonalidad.'], { neck:{ esc:'mayor', raiz:0, de:2, a:5 } }),
     tab('Do mayor', 80, '5:3 5:5 4:2 4:3 4:5 3:2 3:4 3:5 3:5 3:4 3:2 4:5 4:3 4:2 5:5 5:3', 'Di el número de cada nota mientras la tocas.'),
+    N(i('Los intervalos en trastes', ['Un intervalo es la distancia entre dos notas. Contados desde la raíz: tercera menor 3 trastes, tercera mayor 4, cuarta 5 y quinta 7.', 'Más arriba: séptima menor 10, séptima mayor 11 y octava 12. No hace falta memorizarlos hoy; el oído los aprende con el ejercicio que sigue.'], { neck:{ dots:[[6,5,'1',1],[6,8,'♭3'],[6,9,'3'],[5,5,'4'],[5,7,'5'],[4,5,'♭7'],[4,6,'7'],[4,7,'8',1]], de:5, a:9 } })),
     { t:'oido', modo:'intervalos', n:5 },
     q('¿Cuántos trastes hay en una tercera mayor?', ['4','3','5'], 'Mayor: 4 semitonos. Menor: 3.')] },
   { id:'lectura', n:'Leer partitura', s:[
@@ -238,12 +258,12 @@ export const NIVELES = [
     q('En clave de sol, la segunda línea es…', ['Sol','Mi','Si'], 'De ahí viene el nombre de la clave.'),
     q('Los cuatro espacios, de abajo arriba, son…', ['Fa, La, Do, Mi','Mi, Sol, Si, Re','Do, Re, Mi, Fa'], 'Memorízalos y el resto sale contando.')] },
   { id:'tonalidad', n:'Los acordes de una tonalidad', s:[
-    i('Mayor, menor, menor, mayor, mayor, menor, disminuido', ['Sobre cada nota de la escala se arma un acorde. En Do: Do, Re m, Mi m, Fa, Sol, La m, Si dim.', 'El orden de mayores y menores no cambia nunca. Si te dicen «I – vi – IV – V en Sol», ya sabes que son Sol, Mi m, Do, Re.'], { acordes:['C','Dm','Em','F'] }),
+    i('Mayor, menor, menor, mayor, mayor, menor, disminuido', ['Sobre cada nota de la escala se arma un acorde. En Do: Do, Re m, Mi m, Fa, Sol, La m, Si dim. El disminuido lleva tercera menor y la quinta un traste más abajo: suena inestable y se usa poco.', 'El orden de mayores y menores no cambia nunca. Si te dicen «I – vi – IV – V en Sol», ya sabes que son Sol, Mi m, Do, Re.'], { acordes:['C','Dm','Em','F'] }),
     ritmo('I – vi – IV – V en Do', 80, 'D-DU-UDU', ['C','Am','F','G'], 'Si la cejilla te frena, usa Fmaj7.'),
     q('En Re mayor, ¿cuál es el V?', ['La','Sol','Si menor'], 'Re 1, Mi 2, Fa♯ 3, Sol 4, La 5.'),
     q('El acorde ii de una tonalidad mayor es…', ['Menor','Mayor','Disminuido'], 'ii, iii y vi son menores.')] },
   { id:'relativa', n:'Tonalidades menores y círculo de quintas', s:[
-    i('Cada mayor tiene su menor', ['La menor usa las mismas notas que Do mayor, pero su casa es La. Es su relativa: siempre está en el sexto grado.', 'En modo menor los acordes son i, ii°, III, iv, v, VI, VII. Muchas canciones cambian el v por V7 para que la vuelta a casa sea más fuerte: en La menor, Mi7.', 'El círculo de quintas ordena las tonalidades: Do no tiene alteraciones, Sol tiene un sostenido, Re dos, La tres. Hacia el otro lado, Fa tiene un bemol y Si♭ dos.'], { acordes:['Am','Dm','E7'] }),
+    i('Cada mayor tiene su menor', ['La menor usa las mismas notas que Do mayor, pero su casa es La. Es su relativa: siempre está en el sexto grado.', 'En modo menor los acordes son i, ii°, III, iv, v, VI, VII (el ° significa disminuido). Muchas canciones cambian el v por V7 para que la vuelta a casa sea más fuerte: en La menor, Mi7.', 'El círculo de quintas ordena las tonalidades: Do no tiene alteraciones (ni ♯ ni ♭), Sol tiene un sostenido, Re dos, La tres. Hacia el otro lado, Fa tiene un bemol y Si♭ dos.'], { acordes:['Am','Dm','E7'] }),
     ritmo('i – iv – V7 – i', 80, 'D-DU-UDU', ['Am','Dm','E7','Am'], 'Escucha cómo Mi7 tira hacia La menor.'),
     { t:'oido', modo:'acordes', n:6 },
     q('La relativa menor de Sol mayor es…', ['Mi menor','La menor','Re menor'], 'Sexto grado de Sol: Mi.'),
@@ -259,15 +279,15 @@ export const NIVELES = [
     { t:'jam', id:'blues' },
     q('¿Para qué sirve unir posiciones?', ['Para frasear en todo el mástil sin sentirte encerrado','Para tocar más rápido','Para no usar la púa'], 'Más registro significa más historia que contar.')] },
   { id:'triadas', n:'Tríadas pequeñas', s:[
-    i('Tres notas, tres cuerdas', ['Las tríadas en las cuerdas 1, 2 y 3 son acordes compactos que no estorban al bajo ni a otra guitarra.', 'Cada tríada tiene tres inversiones, según qué nota quede abajo. Aprende a verlas a lo largo del mástil.']),
-    tab('Do mayor, tres inversiones', 72, '3:0+2:1+1:0*4 3:5+2:5+1:3*4 3:9+2:8+1:8*4 3:12+2:13+1:12*4', 'Prueba la posición media del selector: aquí brilla.'),
+    i('Tres notas, tres cuerdas', ['Las tríadas en las cuerdas 1, 2 y 3 son acordes compactos que no estorban al bajo ni a otra guitarra.', 'Cada tríada se puede tocar de tres maneras: con la raíz abajo y con sus dos inversiones, que ponen abajo la tercera o la quinta. En el mástil están los tres lugares de Do mayor.'], { neck:{ dots:[[3,0,'Sol'],[2,1,'Do',1],[1,0,'Mi'],[3,5,'Do',1],[2,5,'Mi'],[1,3,'Sol'],[3,9,'Mi'],[2,8,'Sol'],[1,8,'Do',1]], de:0, a:9 } }),
+    tab('Do mayor en tres lugares', 72, '3:0+2:1+1:0*4 3:5+2:5+1:3*4 3:9+2:8+1:8*4 3:12+2:13+1:12*4', 'Prueba la posición media del selector: aquí brilla.'),
     q('Las tres notas de Do mayor son…', ['Do, Mi, Sol','Do, Fa, Sol','Do, Re, Mi'], 'Raíz, tercera y quinta.')] },
   { id:'romance', n:'Una pieza completa con los dedos', s:[
     i('Romance anónimo, primera frase', ['Es una de las piezas más tocadas del repertorio de guitarra. La melodía va en la 1.ª cuerda con el anular; medio e índice rellenan; el pulgar marca el bajo al inicio de cada compás.', 'Está en 3/4 y cada pulso se divide en tres. Primero toca solo la 1.ª cuerda, hasta que la melodía cante por encima de lo demás.']),
     tab('Romance, primera frase', 60, '1:7+6:0 2:0 3:0 1:7 2:0 3:0 1:7 2:0 3:0 1:7+6:0 2:0 3:0 1:5 2:0 3:0 1:3 2:0 3:0 1:3+6:0 2:0 3:0 1:2 2:0 3:0 1:0 2:0 3:0 1:0+6:0 2:0 3:0 1:3 2:0 3:0 1:7 2:0 3:0 1:12+6:0 2:0 3:0 1:12 2:0 3:0 1:12 2:0 3:0 1:12+6:0 2:0 3:0 1:10 2:0 3:0 1:8 2:0 3:0 1:8+5:0 2:5 3:5 1:7 2:5 3:5 1:5 2:5 3:5 1:5+5:0 2:5 3:5 1:7 2:5 3:5 1:8 2:5 3:5', 'Pastilla del mástil y sonido limpio.', { sub:3, cp:9 }),
     q('¿Qué voz debe sonar más fuerte?', ['La melodía de la 1.ª cuerda','Las cuerdas del medio','Todas igual'], 'Separar voces es la mitad del estilo.')] },
   { id:'funk', n:'Funk de semicorcheas', s:[
-    i('El silencio también suena', ['Dieciséis golpes por compás. La mano derecha no para y la izquierda decide qué suena: aprieta para la nota, afloja para el golpe apagado (x).', 'El acorde de novena es el sonido clásico del género.'], { acorde:'E9' }),
+    i('El silencio también suena', ['Dieciséis golpes por compás. La mano derecha no para y la izquierda decide qué suena: aprieta para la nota, afloja para el golpe apagado (x).', 'El acorde de novena es el sonido clásico del género. Ojo: E9 no es Eadd9. El 9 solo trae también la séptima; «add9» suma únicamente la novena.'], { acorde:'E9' }),
     ac('E9'),
     ritmo('Rasgueo funk', 84, 'D-xUx-xUD-xUxUx-', ['E9','E9','D9','E9'], 'Muñeca suelta, movimiento corto.'),
     q('¿Cómo consigues un golpe apagado?', ['Aflojo la mano izquierda sin soltar las cuerdas','Levanto la púa','Bajo el volumen'], 'Las cuerdas quedan rozadas: suena percusión, no nota.')] },
@@ -309,7 +329,7 @@ export const NIVELES = [
     tab('Sol abierto', 84, '5:0+4:0+3:0+2:0*4 5:5+4:5+3:5+2:5*2 5:3+4:3+3:3+2:3*2 5:0+4:0+3:0+2:0*4 5:7+4:7+3:7+2:7*2 5:5+4:5+3:5+2:5*2 5:0+4:0+3:0+2:0*8', 'Índice acostado o slide: cada barra es un acorde mayor completo.', { af:'solabierto' }),
     q('En Drop D, la 6.ª cuerda se afina en…', ['Re','Do','Fa'], 'Un tono debajo de Mi.')] },
   { id:'jazz', n:'Acordes con color y ii – V – I', s:[
-    i('Tensión y reposo', ['ii prepara, V tensa, I resuelve. En Do: Dm7 – G7 – Cmaj7. Es la frase más común del jazz y aparece también en bolero y bossa.', 'Para rock, prueba E7♯9: mezcla la tercera mayor y la menor en un solo acorde.'], { acordes:['Dm7','G7','Cmaj7','E7♯9'] }),
+    i('Tensión y reposo', ['ii prepara, V tensa, I resuelve. En Do: Dm7 – G7 – Cmaj7. Es la frase más común del jazz y aparece también en bolero y bossa.', 'Para rock, prueba E7♯9: la novena subida un traste suena igual que una tercera menor, así que el acorde parece mayor y menor a la vez.'], { acordes:['Dm7','G7','Cmaj7','E7♯9'] }),
     ac('Dm7'), ac('Cmaj7'),
     ritmo('ii – V – I', 96, 'D-DU-U--', ['Dm7','G7','Cmaj7','Cmaj7'], 'Pastilla del mástil y tono en 5 para un sonido más oscuro.'),
     q('En Sol mayor, el ii – V – I es…', ['Am7 – D7 – Gmaj7','Em7 – A7 – Dmaj7','Dm7 – G7 – Cmaj7'], 'Sol 1, La 2, Re 5.')] },
@@ -318,7 +338,7 @@ export const NIVELES = [
     tab('Dm7 – G7 – Cmaj7', 76, '5:5+4:3+3:5*4 5:5+4:3+3:5*4 6:3+4:3+3:4*4 6:3+4:3+3:4*4 5:3+4:2+3:4*8', 'Mira la 3.ª cuerda: de Do baja a Si y ahí se queda. Mover poco suena elegante.'),
     q('¿Qué notas definen mejor un acorde de séptima?', ['Tercera y séptima','Raíz y quinta','Quinta y octava'], 'Dicen si es mayor, menor o dominante.')] },
   { id:'prestamo', n:'Acordes de fuera de la tonalidad', s:[
-    i('Salir con intención', ['Dominante secundario: antes de cualquier acorde puedes poner el V7 de ese acorde. En Do, A7 empuja hacia Dm y D7 hacia G.', 'Intercambio modal: tomar acordes de la tonalidad paralela. En Do mayor, usar Fa menor (de Do menor) da una nostalgia inmediata.'], { acordes:['C','A7','Dm','Fm'] }),
+    i('Salir con intención', ['Dominante secundario: antes de cualquier acorde puedes poner el V7 de ese acorde. En Do, A7 empuja hacia Dm y D7 hacia G.', 'Intercambio modal: tomar acordes de la tonalidad paralela, la que tiene la misma raíz pero es menor. En Do mayor, usar Fa menor (de Do menor) da una nostalgia inmediata.'], { acordes:['C','A7','Dm','Fm'] }),
     ritmo('Dominante secundario', 84, 'D-DU-UDU', ['C','A7','Dm','G7'], 'El Do♯ de A7 no está en la tonalidad: por eso llama la atención.'),
     ritmo('Cuarto grado menor', 72, 'D-D-D-DU', ['C','F','Fm','C'], 'Escucha cómo el La baja a La♭ y luego a Sol.'),
     q('En Do mayor, el dominante secundario que va a Sol es…', ['D7','A7','E7'], 'Re es la quinta de Sol.'),
@@ -347,7 +367,7 @@ export const NIVELES = [
     { t:'eco', n:5, largo:4 }, { t:'oido', modo:'intervalos', n:8 },
     q('¿Por dónde conviene empezar a sacar una canción?', ['Por el bajo','Por el solo','Por la letra'], 'El bajo te da la raíz de casi todos los acordes.')] },
   { id:'componer', n:'Escribe algo tuyo', s:[
-    i('De una idea a una canción', ['Parte de una sola cosa: un ritmo, dos acordes o tres notas. Grábala en el teléfono antes de juzgarla.', 'Repítela, cambia un detalle y vuelve a ella: así nace un verso. Para el coro, cambia al menos dos cosas, por ejemplo registro y ritmo.', 'Termina aunque no te convenza. Una canción terminada enseña más que diez comienzos.']),
+    i('De una idea a una canción', ['Parte de una sola cosa: un ritmo, dos acordes o tres notas. Grábala en el teléfono antes de juzgarla.', 'Repítela, cambia un detalle y vuelve a ella: así nace un verso. Para el coro, cambia al menos dos cosas, por ejemplo el ritmo y el registro (más grave o más agudo).', 'Termina aunque no te convenza. Una canción terminada enseña más que diez comienzos.']),
     { t:'jam', libre:1, id:'balada' },
     chk('Tu primera composición', ['Tengo una idea de cuatro compases grabada','Tengo una segunda parte que contrasta','Decidí cómo empieza y cómo termina','Se la toqué a alguien']),
     q('¿Cómo logras que el coro contraste con el verso?', ['Cambio al menos dos elementos','Lo toco igual pero dos veces','Uso acordes más difíciles'], 'Registro, ritmo, densidad, armonía o volumen.')] },
@@ -365,5 +385,7 @@ export const JAMS = {
   camino: { n:'Rock de carretera en Mi menor', bpm:112, feel:'rock', c:['Em','G','D','A'], esc:['pentam',4], de:12, a:15, tip:'Estás en el traste 12: la misma caja, una octava arriba.' },
   noche: { n:'Pop latino en Re menor', bpm:96, feel:'bossa', c:['Dm','B♭','Gm','A7'], esc:['armonica',2], de:5, a:9, tip:'El Do♯ aparece sobre La7: ahí está la tensión.' },
 };
+// Clave fija de cada paso: récords y fallas se guardan con ella.
+for (const { l } of NIVELES) for (const x of l) { let a = 0, b = 0; x.s = x.s.map(s => ({ ...s, k: s.nuevo ? `${x.id}-n${b++}` : x.id + a++ })); }
 export const LECCIONES = NIVELES.flatMap((n, k) => n.l.map(l => ({ ...l, nivel: k })));
-export const PREGUNTAS = LECCIONES.flatMap(l => l.s.map((s, k) => ({ ...s, id: l.id + k, nivel: l.nivel, lec: l.id })).filter(s => s.t === 'quiz'));
+export const PREGUNTAS = LECCIONES.flatMap(l => l.s.map(s => ({ ...s, id: s.k, nivel: l.nivel, lec: l.id })).filter(s => s.t === 'quiz'));

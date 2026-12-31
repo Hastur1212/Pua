@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../js/teoria.js';
 import { NIVELES, LECCIONES, PREGUNTAS, JAMS, TABS } from '../js/curso.js';
-import * as S from '../js/estado.js'; import * as K from '../js/canciones.js'; import * as J from '../js/ejercicios.js'; import * as G from '../js/logros.js'; import * as L from '../js/guitarra.js';
+import * as S from '../js/estado.js'; import * as K from '../js/canciones.js'; import * as J from '../js/ejercicios.js'; import { GLOSARIO, enlaza } from '../js/glosario.js'; import * as G from '../js/logros.js'; import * as L from '../js/guitarra.js';
 let n = 0; const ok = (d, f) => { f(); n++; console.log('✓', d); };
 ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () => {
   for (const c in T.ACORDES) {
@@ -13,7 +13,7 @@ ok('cada acorde contiene solo notas de su fórmula, y su raíz y tercera', () =>
   }
 });
 ok('el curso es coherente', () => {
-  assert.equal(NIVELES.length, 6); assert.equal(new Set(LECCIONES.map(l => l.id)).size, 65);
+  assert.equal(NIVELES.length, 6); assert.equal(new Set(LECCIONES.map(l => l.id)).size, 66);
   for (const l of LECCIONES) for (const s of l.s) {
     if (s.t === 'tab') { const e = T.leerTab(s.s), n = e.reduce((a, v) => a + v.dur, 0), cp = s.cp || 8; if (n % cp) console.log('  compás incompleto', l.id, s.h, n, cp); e.forEach(v => v.notas.forEach(x => assert(Number.isFinite(T.midiNota(x, s.af)), l.id))); }
     if (s.d?.tab) T.leerTab(s.d.tab);
@@ -110,5 +110,14 @@ ok('gimnasio: ejercicios completos, en su escala, recomendados y sesiones', () =
   for (const k of ['pregunta','martin','baja','domay','terceras','leer']) den(k, 0, Z.mayor.i); den('solmay', 7, Z.mayor.i); for (const k of ['motivo','espacio','tresillo','trinos','semis']) den(k, 9, Z.pentam.i); den('tension', 9, Z.armonica.i); den('lamenor', 9, Z.menor.i); den('lamixo', 9, Z.mixo.i); den('triam', 9, [0,3,7]);
   S.reemplazar({}); assert.equal(J.convienen().length, 3); assert.equal(new Set(J.convienen().map(c => c.x.a)).size, 3); const x = J.abiertos()[0]; assert.equal(S.inicio(x.k, 100), 60); S.E.rec['t>' + x.k] = x.s.bpm - 4; assert.equal(J.convienen()[0].x.k, x.k); assert.equal(S.paso(x.k, x.s.bpm), 2); S.E.rec['t>' + x.k] = x.s.bpm; assert.equal(S.paso(x.k, x.s.bpm), 3); S.E.visto['e-' + x.k] = S.HOY() - 9; assert(J.convienen().some(c => c.x.k === x.k)); assert.deepEqual(S.frias(), []);
   S.E.prueba[5] = true; for (const a of ['', ...Object.keys(S.AREAS)]) for (const m of [5,10,20]) { const s = J.sesion(a, m); assert.equal(s.reduce((t, y) => t + y.min, 0), m, a + m); assert(s.length >= 3); assert.equal(new Set(s.map(y => y.nom)).size, s.length); } J.TODOS.forEach(y => (S.E.rec['t>' + y.k] = 200)); assert.equal(J.convienen().length, 3);
+});
+ok('conceptos: comparaciones, nombres de notas, claves fijas y glosario', () => {
+  const p = c => T.notasDe(c).map(x => x.g + x.n).join(' '); assert.equal(p('Cadd9'), '1Do 3Mi 5Sol 9Re'); assert.equal(p('C7'), '1Do 3Mi 7Si♭'); assert.equal(p('Csus2'), '1Do 2Re 5Sol'); assert.equal(p('F♯m'), '1Fa♯ 3La 5Do♯'); assert.equal(p('E7♯9'), '1Mi 3Sol♯ 7Re 9Fa♯♯'); assert.equal(p('Cm'), '1Do 3Mi♭ 5Sol');
+  for (const l of LECCIONES) for (const s of l.s) { if (s.t === 'compara') for (const [c, t] of s.l) assert.equal(t.split(' ').filter(x => !x.endsWith('-')).map(x => x.replace(/[+]$/, '')).join(' '), p(c), c); if (s.d?.cuenta) assert(s.d.cuenta.on.every(x => x <= s.d.cuenta.n.split(' ').length)); }
+  assert.equal(T.deletrea(9, 'blues').join(' '), 'La Do Re Mi♭ Mi Sol'); assert.equal(T.deletrea(2, 'armonica').join(' '), 'Re Mi Fa Sol La Si♭ Do♯'); assert.equal(T.deletrea(7, 'pentam').join(' '), 'Sol Si♭ Do Re Fa'); assert.equal(T.deletrea(10, 'mayor')[0], 'Si♭');
+  for (const e in T.ESCALAS) for (let r = 0; r < 12; r++) assert.equal(T.deletrea(r, e).length, T.ESCALAS[e].i.length);
+  const ks = LECCIONES.flatMap(l => l.s.map(s => s.k)); assert.equal(new Set(ks).size, ks.length); const de = (id, h) => LECCIONES.find(l => l.id === id).s.find(s => (s.h || s.p) === h).k; assert.equal(de('color', 'Re que se mueve'), 'color3'); assert.equal(de('progresion', 'Tócala entera'), 'progresion1'); assert.equal(de('blues', 'La vuelta completa'), 'blues4');
+  const h = enlaza('La tercera y la quinta disminuida. Otra tercera. La tercera parte.'); assert.equal((h.match(/data-gl/g) || []).length, 2); assert(h.includes('data-gl="quintadis">quinta disminuida')); assert(!enlaza('contraraíz').includes('data-gl'));
+  assert(Object.values(GLOSARIO).every(v => v[0] && v[1]));
 });
 console.log(n + ' pruebas correctas');

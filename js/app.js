@@ -1,6 +1,6 @@
 import { NIVELES, LECCIONES, PREGUNTAS, TABS } from './curso.js'; import * as S from './estado.js'; import { E } from './estado.js';
 import { P, $, $$, conAviso, limpiarPiezas, barajar, alPedirMic } from './piezas.js'; import { IC, estrellas, dibNeck, dibAcorde, dibPenta } from './dibujos.js';
-import { ACABADOS, GOLPEADORES, MASTILES, costo, dibGuitarra, tenir, tenirMastil, perilla } from './guitarra.js'; import { tocando, premio, acierto, fallo } from './audio.js'; import * as K from './canciones.js'; import * as G from './logros.js'; import * as J from './ejercicios.js'; import { leerTab } from './teoria.js'; import { mic } from './microfono.js'; import * as CU from './cuenta.js'; import { cuenta as perfil } from './cuenta.js';
+import { ACABADOS, GOLPEADORES, MASTILES, costo, dibGuitarra, tenir, tenirMastil, perilla } from './guitarra.js'; import { tocando, premio, acierto, fallo } from './audio.js'; import * as K from './canciones.js'; import * as G from './logros.js'; import * as J from './ejercicios.js'; import { leerTab, ver } from './teoria.js'; import { GLOSARIO, enlaza } from './glosario.js'; import { mic } from './microfono.js'; import * as CU from './cuenta.js'; import { cuenta as perfil } from './cuenta.js';
 const V = $('#vista'), C = $('#clase'), H = $('#hoja'); let soltar = null, abierta = false, ultimo = Date.now(), cerrarClase = null; const vistos = new Set();
 const RETOMA = 'pua-retoma', mil = n => n.toLocaleString('es-CO'), vibra = p => { try { navigator.vibrate?.(p); } catch {} };
 // Instalación en el teléfono (solo en la web propia, no dentro de Claude)
@@ -26,10 +26,11 @@ function cuenta(el, a, z, ms = 700) { if (matchMedia('(prefers-reduced-motion:re
 let focoHoja; function hoja(html, al) { focoHoja = document.activeElement; H.innerHTML = `<div class="velo"></div><div class="papel" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="cerrar" aria-label="Cerrar">${IC.x}</button>${html}</div>`; H.hidden = false; $('#app').inert = true; $('.velo', H).onclick = $('.cerrar', H).onclick = bajar; $('.papel', H).focus({ preventScroll:true }); al?.(); }
 function bajar() { if (H.hidden) return; H.hidden = true; H.innerHTML = ''; if (!abierta) $('#app').inert = false; focoHoja?.isConnected && focoHoja.focus({ preventScroll:true }); }
 H.onkeydown = e => { if (e.key === 'Escape') bajar(); }; // con llaves: devolver false anularía cada tecla
-const TIPO = { info:['Concepto','libro',.5], selector:['Escucha','juegos',.7], quiz:['Pregunta','duda',.3], check:['Tu técnica','ok',.8], acorde:['Acorde','ruta',.8], tab:['A tocar','play',1.5], ritmo:['Ritmo','practica',1.5], cambio:['Reto de un minuto','practica',1.3], juegonota:['Juego','estrella',1], oido:['Oído','juegos',1], eco:['Oído','juegos',1.5], jam:['Improvisa','juegos',2], afinador:['Afina','herramientas',1], _:['Elige','ruta',0] };
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-gl]'); if (!b) return; const [n, d] = GLOSARIO[b.dataset.gl]; hoja(`<p class="eti">Glosario</p><h2>${n}</h2><p>${d}</p>`); });
+const TIPO = { info:['Concepto','libro',.5], selector:['Escucha','juegos',.7], compara:['Compara','juegos',1], quiz:['Pregunta','duda',.3], check:['Tu técnica','ok',.8], acorde:['Acorde','ruta',.8], tab:['A tocar','play',1.5], ritmo:['Ritmo','practica',1.5], cambio:['Reto de un minuto','practica',1.3], juegonota:['Juego','estrella',1], oido:['Oído','juegos',1], eco:['Oído','juegos',1.5], jam:['Improvisa','juegos',2], afinador:['Afina','herramientas',1], _:['Elige','ruta',0] };
 function ficha(id) {
   const l = LECCIONES.find(x => x.id === id), e = E.lec[id] || 0, m = Math.max(2, Math.round(l.s.reduce((a, s) => a + TIPO[s.t][2], 0))), c = {}; l.s.forEach(s => (c[s.t] = (c[s.t] || 0) + 1));
-  const N = { acorde:['acorde','acordes'], tab:['pieza para tocar','piezas para tocar'], ritmo:['ritmo','ritmos'], cambio:['reto de cambios','retos de cambios'], quiz:['pregunta','preguntas'], jam:['pista para improvisar','pistas'], check:['revisión de técnica','revisiones'], juegonota:['juego de notas','juegos'], oido:['ejercicio de oído','ejercicios de oído'], eco:['reto de eco','retos de eco'], afinador:['afinación','afinaciones'], selector:['prueba de sonido','pruebas'] };
+  const N = { acorde:['acorde','acordes'], tab:['pieza para tocar','piezas para tocar'], ritmo:['ritmo','ritmos'], cambio:['reto de cambios','retos de cambios'], quiz:['pregunta','preguntas'], jam:['pista para improvisar','pistas'], check:['revisión de técnica','revisiones'], juegonota:['juego de notas','juegos'], oido:['ejercicio de oído','ejercicios de oído'], eco:['reto de eco','retos de eco'], afinador:['afinación','afinaciones'], selector:['prueba de sonido','pruebas'], compara:['comparación para oír','comparaciones para oír'] };
   hoja(`<p class="eti">Nivel ${l.nivel + 1}, ${S.areaDe(id).toLowerCase()}</p><h2>${l.n}</h2>${estrellas(e)}<ul class="trae">${Object.entries(c).filter(([k]) => N[k]).map(([k, n]) => `<li>${IC[TIPO[k][1]]}${n} ${N[k][n > 1 ? 1 : 0]}</li>`).join('')}</ul><p>${e === 3 ? `Ya la dominas. ${S.frias().includes(id) ? 'Hace rato no la tocas: hoy suma 30 puntos.' : 'Repetirla suma 10 puntos.'}` : e ? `Te ${3 - e === 1 ? 'falta una estrella' : 'faltan dos estrellas'}: preguntas a la primera y ejercicios completos.` : `Unos ${m} minutos con la guitarra en la mano.`}</p>${K.usan(id).length ? `<p class="sirve">${IC.juegos}<span>Te acerca a ${new Intl.ListFormat('es').format(K.usan(id).map(c => c.n))}.</span></p>` : ''}<button type="button" class="b fuerte ancha" id="emp">${IC.play}<span>${e ? 'Repetir lección' : 'Empezar'}</span></button>`, () => ($('#emp').onclick = () => { bajar(); leccion(id); }));
 }
 const listaRetos = () => S.retos().map(r => { const h = reto(r), ok = h >= r.m; return `<a href="#${r.ir}" class="reto ${ok ? 'ok' : ''}"><span class="aro" style="--p:${h / r.m * 100}">${ok ? IC.ok : IC.puas}</span><span><b>${r.n}</b><small>${ok ? 'Cumplido' : `${h} de ${r.m}`}</small></span><em>+4 ${IC.puas}</em></a>`; }).join('');
@@ -99,7 +100,7 @@ const VIS = {
     $$('[data-j]').forEach(b => (b.onclick = () => ({ notas:() => clase({ n:'Caza notas', s:[{ t:'juegonota', seg:60 }], modo:'juego' }), oido:() => clase({ n:'Oído', s:[{ t:'oido' }], modo:'juego' }), eco:() => clase({ n:'Eco', s:[{ t:'eco' }], modo:'juego' }), lectura:() => clase({ n:'Lectura', s:[{ t:'juegonota', seg:60, penta:1 }], modo:'juego' }), jam:() => clase({ n:'Improvisa', s:[{ t:'jam', libre:1 }], modo:'juego' }), cambios:elegir }[b.dataset.j]())));
   },
   herramientas() {
-    const T = { afinador:'Afinador', metronomo:'Metrónomo', acordes:'Acordes', escalas:'Escalas', tonos:'Tonos' }; let t = sub in T ? sub : 'afinador';
+    const T = { afinador:'Afinador', metronomo:'Metrónomo', acordes:'Acordes', escalas:'Escalas', tonos:'Tonos', glosario:'Glosario' }; let t = sub in T ? sub : 'afinador';
     V.innerHTML = `<div class="pag"><div class="seg scroll">${Object.entries(T).map(([k, n]) => `<a href="#${k}" ${k === t ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</div><section class="pieza" id="pz"></section></div>`; soltar = P[t]($('#pz'), {}, () => {}); despierta();
   },
   perfil() {
@@ -175,7 +176,7 @@ function rutina() {
   const k = Math.max(0, ...NIVELES.map((_, i) => (S.abierto(i) ? i : 0))), d = Math.floor(Date.now() / 864e5), hist = LECCIONES.filter(l => l.nivel <= Math.max(1, k)).flatMap(l => l.s).filter(s => s.t === 'cambio');
   const peor = [...hist].sort((a, b) => (E.rec['c>' + [a.a, a.b].sort().join('>')] || 0) / a.meta - (E.rec['c>' + [b.a, b.b].sort().join('>')] || 0) / b.meta)[0], cv = J.convienen()[0].x;
   return [{ t:'afinador', min:1, nom:'Afina la guitarra' }, { t:'tab', h:'Calentamiento: la araña', bpm:60 + k * 8, s:TABS.arana, tip:'Suave y parejo. Solo despierta los dedos.', min:2, nom:'Calentamiento' },
-    { ...peor, min:2, nom:`Cambios ${peor.a} y ${peor.b}, tu pareja más floja` }, { ...cv.s, ini:S.inicio(cv.k, cv.s.bpm), min:3, nom:cv.s.h }, { t:'jam', libre:1, id:(k < 3 ? ['rock','reggae','balada'] : ['blues','lenta','dorico','noche','funk','camino','bossa'])[d % (k < 3 ? 3 : 7)], min:2, nom:'Improvisa' }];
+    { ...peor, min:2, nom:`Cambios ${ver(peor.a)} y ${ver(peor.b)}, tu pareja más floja` }, { ...cv.s, ini:S.inicio(cv.k, cv.s.bpm), min:3, nom:cv.s.h }, { t:'jam', libre:1, id:(k < 3 ? ['rock','reggae','balada'] : ['blues','lenta','dorico','noche','funk','camino','bossa'])[d % (k < 3 ? 3 : 7)], min:2, nom:'Improvisa' }];
 }
 function repaso() {
   const vistas = PREGUNTAS.filter(q => E.lec[q.lec]), malas = PREGUNTAS.filter(q => E.falla[q.id] > 0), base = vistas.length >= 5 ? vistas : PREGUNTAS.filter(q => q.nivel === 0);
@@ -186,7 +187,7 @@ function elegir() {
   const L = ['Em','E','Am','A','Dm','D','G','C','Fmaj7','F','Bm','A7','D7','E7','B7','G5','D5'], o = s => L.map(c => `<option ${c === s ? 'selected' : ''}>${c}</option>`).join('');
   clase({ n:'Cambios en un minuto', s:[{ t:'_', f:(el, _, ok) => { el.innerHTML = `<h2>¿Qué acordes?</h2><p>Elige la pareja que más te cuesta: ahí se gana más.</p><div class="fila"><label class="sel">Primero <select id="ca">${o('G')}</select></label><label class="sel">Segundo <select id="cb">${o('C')}</select></label></div><p class="msg"></p><button type="button" class="b fuerte"><span>Listo</span></button>`; $('.b', el).onclick = () => { const a = $('#ca').value, b = $('#cb').value; if (a === b) { $('.msg', el).textContent = 'Elige dos acordes distintos.'; return; } limpiarPiezas(); soltar?.(); soltar = P.cambio(el, { a, b }, ok); }; } }], modo:'juego' });
 }
-const leccion = (id, paso = 0) => { const l = LECCIONES.find(x => x.id === id); clase({ ...l, s:l.s.map((s, k) => ({ ...s, k:l.id + k, id:s.t === 'quiz' ? l.id + k : s.id })), modo:'leccion', lid:id }, paso); };
+const leccion = (id, paso = 0) => { const l = LECCIONES.find(x => x.id === id); clase({ ...l, s:l.s.map(s => ({ ...s, id:s.t === 'quiz' ? s.k : s.id })), modo:'leccion', lid:id }, paso); };
 
 const PRAC = ['acorde','tab','ritmo','cambio','check','juegonota','oido','eco','jam'];
 function abre() { abierta = true; pararVista(); C.hidden = false; C.className = ''; document.body.classList.add('fija'); $('#app').inert = true; despierta(); }
@@ -206,7 +207,7 @@ function clase(l, paso = 0) {
     pc.innerHTML = ''; pc.className = 'pieza'; soltar = (s.f || P[s.t])(pc, s, ok => {
       const ya = hechos.has(i); hechos.add(i); con.disabled = false; $('span', con).textContent = sig; con.classList.add('fuerte');
       if (qz) { if (!ya) { if (ok) { bien++; seguidas++; suma(10 + (seguidas > 2 ? 5 : 0), seguidas > 2 ? 'en racha' : ''); } else seguidas = 0; const f = E.falla[s.id] || 0; if (!ok) E.falla[s.id] = 2; else if (f > 1) E.falla[s.id] = f - 1; else delete E.falla[s.id]; S.guardar(); }
-        ok ? acierto(seguidas) : fallo(); vibra(ok ? 15 : [30, 50, 30]); pie.className = ok ? 'bien' : 'mal'; atr.hidden = true; ver.innerHTML = `${ok ? IC.ok : IC.x}<div><b>${ok ? ['¡Eso es!', 'Bien ahí.', 'Exacto.', 'Suena bien.'][bien % 4] : 'Casi. Es la marcada.'}</b><p>${s.e}</p></div>`; con.focus({ preventScroll:true }); }
+        ok ? acierto(seguidas) : fallo(); vibra(ok ? 15 : [30, 50, 30]); pie.className = ok ? 'bien' : 'mal'; atr.hidden = true; ver.innerHTML = `${ok ? IC.ok : IC.x}<div><b>${ok ? ['¡Eso es!', 'Bien ahí.', 'Exacto.', 'Suena bien.'][bien % 4] : 'Casi. Es la marcada.'}</b><p>${enlaza(s.e)}</p></div>`; con.focus({ preventScroll:true }); }
       else if (!ya && PRAC.includes(s.t)) { suma(15); vibra(20); if (!uno) { pie.className = 'bien'; ver.innerHTML = `${IC.ok}<div><b>Hecho</b></div>`; } }
     }) || null;
     C.scrollTop = 0; $('.cuerpo', C).scrollTop = 0; pc.focus({ preventScroll:true });
@@ -237,7 +238,7 @@ function bienvenida() {
     $$('[data-c]', C).forEach(b => (b.onclick = () => { E.guit = { ...E.guit, c:b.dataset.c }; tenir(b.dataset.c); $('#esc').innerHTML = dibGuitarra(E.guit, { mastil:60 }); $$('[data-c]', C).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
     if ($('#ya')) $('#ya').onclick = () => { cierra(); niv ? prueba(niv) : leccion('tele'); }; $('#pc').focus({ preventScroll:true }); }; va();
 }
-let sub = ''; const SUB = { afinador:'herramientas', metronomo:'herramientas', acordes:'herramientas', escalas:'herramientas', tonos:'herramientas', ...Object.fromEntries(K.CANCIONES.map(c => [c.id, 'cancion'])), ...Object.fromEntries(Object.keys(J.GRUPOS).map(g => ['g-' + g, 'gimnasio'])) };
+let sub = ''; const SUB = { afinador:'herramientas', metronomo:'herramientas', acordes:'herramientas', escalas:'herramientas', tonos:'herramientas', glosario:'herramientas', ...Object.fromEntries(K.CANCIONES.map(c => [c.id, 'cancion'])), ...Object.fromEntries(Object.keys(J.GRUPOS).map(g => ['g-' + g, 'gimnasio'])) };
 const pararVista = () => { limpiarPiezas(); soltar?.(); soltar = null; };
 function pinta(quieta) {
   if (abierta) return; pararVista(); luz?.release(); const h = location.hash.slice(1); sub = SUB[h] ? h : ''; const v = sub ? SUB[sub] : VIS[h] && h !== 'cancion' && h !== 'gimnasio' ? h : 'ruta'; VIS[v](); document.body.dataset.v = v; tenir(E.guit.c); tenirMastil(E.guit.m);

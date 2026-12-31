@@ -4,10 +4,11 @@ App web en español para aprender guitarra eléctrica, de cero a la improvisaci�
 
 ## Qué incluye
 
-- **Ruta:** 6 niveles y 65 lecciones sobre un mástil. Cada nivel tiene una prueba para saltarlo si ya lo dominas.
+- **Ruta:** 6 niveles y 66 lecciones sobre un mástil. Cada nivel tiene una prueba para saltarlo si ya lo dominas.
 - **Ejercicios que suenan:** tablaturas con cursor, tempo y metrónomo; rasgueos con batería; cambios de acorde en un minuto.
 - **Micrófono (opcional):** afinador, verificación de acordes, conteo de cambios y porcentaje de notas acertadas. El audio se analiza en el dispositivo y no se guarda.
 - **Juegos:** caza notas, eco, oído, lectura, cambios e improvisación con diez pistas.
+- **Glosario:** los términos se subrayan en las lecciones y se explican al tocarlos (`js/glosario.js`).
 - **Gimnasio:** 89 ejercicios en seis áreas (`js/ejercicios.js`) con escalera de tempo, compases en bucle, subida automática, autoevaluación, recomendados y sesiones a medida.
 - **Mis canciones:** tres canciones meta, con las lecciones que prepara cada parte, tu avance y lo próximo que te acerca y un estudio original por parte. Se editan en `js/canciones.js`.
 - **Herramientas:** afinador con cinco afinaciones, metrónomo progresivo, acordes, escalas y tonos para Telecaster.

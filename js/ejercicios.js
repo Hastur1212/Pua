@@ -33,7 +33,7 @@ export const EXTRA = [
   R('negras','Ritmo',2,'Negras y corcheas',72,'D-D-DUDU',['Em','G','Em','A'],'La mano no acelera en la segunda mitad: solo toca más veces.'),
   R('suaves','Ritmo',4,'Semicorcheas suaves',70,'D-DUD-DUD-DUDUDU',['Am','F','C','G'],'Movimiento pequeño desde la muñeca.'),
 ];
-export const TODOS = [...LECCIONES.flatMap(l => l.s.map((s, i) => ({ k:l.id + i, a:S.areaDe(l.id), nivel:l.nivel, s })).filter(x => x.s.t === 'tab' || x.s.t === 'ritmo')), ...EXTRA].map(x => ({ ...x, s:{ ...x.s, k:x.k } })).sort((a, b) => a.nivel - b.nivel);
+export const TODOS = [...LECCIONES.flatMap(l => l.s.map(s => ({ k:s.k, a:S.areaDe(l.id), nivel:l.nivel, s })).filter(x => x.s.t === 'tab' || x.s.t === 'ritmo')), ...EXTRA].map(x => ({ ...x, s:{ ...x.s, k:x.k } })).sort((a, b) => a.nivel - b.nivel);
 export const GRUPOS = { acordes:['Acordes','Formas, cambios y tríadas'], ritmo:['Ritmo','Rasgueos, pulso y groove'], tecnica:['Técnica','Púa, dedos, ligados y bends'], escalas:['Escalas','Posiciones y secuencias'], teoria:['Teoría','Lectura, grados y afinaciones'], oido:['Oído y creación','Melodías, frases y silencios'] };
 export const abiertos = a => TODOS.filter(x => S.abierto(x.nivel) && (!a || x.a === a));
 export const rec = x => S.E.rec['t>' + x.k] || 0, logrado = x => rec(x) >= x.s.bpm;
